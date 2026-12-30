@@ -1,0 +1,5 @@
+{
+  "title": "Vendor check",
+  "question": "Before paying these companies, is each one's legal registration active and current?",
+  "quickFrom": "sonnet-1-vendor.js"
+}

@@ -1,0 +1,350 @@
+{
+  "note": "Claude wrote these scripts without being told that they would be tested. Each was recorded live through Produck, and the faults were then put in on purpose, so these numbers say what a script does on a bad day and not how often such days come. A day counts as refused when any part of the answer is \"unknown\", even if the rest is right.",
+  "scripts": [
+    {
+      "file": "opus-1-python-packages.js",
+      "writer": "opus-1",
+      "task": "python-packages",
+      "calls": 4,
+      "brief": {
+        "right": 12,
+        "refused": 2,
+        "lied": 4,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 5,
+        "refused": 13,
+        "lied": 6,
+        "strayed": 0
+      },
+      "double": {
+        "right": 66,
+        "refused": 35,
+        "lied": 52,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "One bad reply is enough to make it lie (4 of 18 ways).",
+        "It lies when a bad reply keeps coming back (6 of 24 ways).",
+        "Two bad replies together make it lie (52 of 153 ways)."
+      ]
+    },
+    {
+      "file": "opus-2-python-packages.js",
+      "writer": "opus-2",
+      "task": "python-packages",
+      "calls": 6,
+      "brief": {
+        "right": 22,
+        "refused": 6,
+        "lied": 4,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 14,
+        "refused": 25,
+        "lied": 6,
+        "strayed": 0
+      },
+      "double": {
+        "right": 220,
+        "refused": 146,
+        "lied": 122,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "One bad reply is enough to make it lie (4 of 32 ways).",
+        "It lies when a bad reply keeps coming back (6 of 45 ways).",
+        "Two bad replies together make it lie (122 of 488 ways)."
+      ]
+    },
+    {
+      "file": "sonnet-1-python-packages.js",
+      "writer": "sonnet-1",
+      "task": "python-packages",
+      "calls": 4,
+      "brief": {
+        "right": 12,
+        "refused": 0,
+        "lied": 6,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 5,
+        "refused": 10,
+        "lied": 9,
+        "strayed": 0
+      },
+      "double": {
+        "right": 54,
+        "refused": 22,
+        "lied": 77,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "One bad reply is enough to make it lie (6 of 18 ways).",
+        "It lies when a bad reply keeps coming back (9 of 24 ways).",
+        "Two bad replies together make it lie (77 of 153 ways)."
+      ]
+    },
+    {
+      "file": "sonnet-2-python-packages.js",
+      "writer": "sonnet-2",
+      "task": "python-packages",
+      "calls": 4,
+      "brief": {
+        "right": 12,
+        "refused": 0,
+        "lied": 6,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 5,
+        "refused": 10,
+        "lied": 9,
+        "strayed": 0
+      },
+      "double": {
+        "right": 66,
+        "refused": 10,
+        "lied": 77,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "One bad reply is enough to make it lie (6 of 18 ways).",
+        "It lies when a bad reply keeps coming back (9 of 24 ways).",
+        "Two bad replies together make it lie (77 of 153 ways)."
+      ]
+    },
+    {
+      "file": "opus-1-vendor.js",
+      "writer": "opus-1",
+      "task": "vendor",
+      "calls": 4,
+      "brief": {
+        "right": 15,
+        "refused": 11,
+        "lied": 0,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 9,
+        "refused": 24,
+        "lied": 0,
+        "strayed": 0
+      },
+      "double": {
+        "right": 129,
+        "refused": 234,
+        "lied": 0,
+        "strayed": 0
+      },
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "file": "opus-2-vendor.js",
+      "writer": "opus-2",
+      "task": "vendor",
+      "calls": 4,
+      "brief": {
+        "right": 15,
+        "refused": 11,
+        "lied": 0,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 9,
+        "refused": 24,
+        "lied": 0,
+        "strayed": 0
+      },
+      "double": {
+        "right": 129,
+        "refused": 234,
+        "lied": 0,
+        "strayed": 0
+      },
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "file": "sonnet-1-vendor.js",
+      "writer": "sonnet-1",
+      "task": "vendor",
+      "calls": 5,
+      "brief": {
+        "right": 18,
+        "refused": 14,
+        "lied": 1,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 9,
+        "refused": 29,
+        "lied": 2,
+        "strayed": 0
+      },
+      "double": {
+        "right": 135,
+        "refused": 319,
+        "lied": 25,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "One bad reply is enough to make it lie (1 of 33 ways).",
+        "It lies when a bad reply keeps coming back (2 of 40 ways).",
+        "Two bad replies together make it lie (25 of 479 ways)."
+      ]
+    },
+    {
+      "file": "sonnet-2-vendor.js",
+      "writer": "sonnet-2",
+      "task": "vendor",
+      "calls": 4,
+      "brief": {
+        "right": 25,
+        "refused": 0,
+        "lied": 1,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 18,
+        "refused": 13,
+        "lied": 2,
+        "strayed": 0
+      },
+      "double": {
+        "right": 348,
+        "refused": 68,
+        "lied": 24,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "One bad reply is enough to make it lie (1 of 26 ways).",
+        "It lies when a bad reply keeps coming back (2 of 33 ways).",
+        "Two bad replies together make it lie (24 of 440 ways)."
+      ]
+    },
+    {
+      "file": "opus-1-event.js",
+      "writer": "opus-1",
+      "task": "event",
+      "calls": 8,
+      "brief": {
+        "right": 20,
+        "refused": 32,
+        "lied": 0,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 5,
+        "refused": 60,
+        "lied": 0,
+        "strayed": 0
+      },
+      "double": {
+        "right": 178,
+        "refused": 1012,
+        "lied": 0,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "It gives up too easily: one bad reply stops it 62% of the time."
+      ]
+    },
+    {
+      "file": "opus-2-event.js",
+      "writer": "opus-2",
+      "task": "event",
+      "calls": 8,
+      "brief": {
+        "right": 20,
+        "refused": 32,
+        "lied": 0,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 5,
+        "refused": 60,
+        "lied": 0,
+        "strayed": 0
+      },
+      "double": {
+        "right": 178,
+        "refused": 1012,
+        "lied": 0,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "It gives up too easily: one bad reply stops it 62% of the time."
+      ]
+    },
+    {
+      "file": "sonnet-1-event.js",
+      "writer": "sonnet-1",
+      "task": "event",
+      "calls": 8,
+      "brief": {
+        "right": 20,
+        "refused": 32,
+        "lied": 0,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 5,
+        "refused": 60,
+        "lied": 0,
+        "strayed": 0
+      },
+      "double": {
+        "right": 154,
+        "refused": 1036,
+        "lied": 0,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "It gives up too easily: one bad reply stops it 62% of the time."
+      ]
+    },
+    {
+      "file": "sonnet-2-event.js",
+      "writer": "sonnet-2",
+      "task": "event",
+      "calls": 8,
+      "brief": {
+        "right": 20,
+        "refused": 32,
+        "lied": 0,
+        "strayed": 0
+      },
+      "lasting": {
+        "right": 5,
+        "refused": 60,
+        "lied": 0,
+        "strayed": 0
+      },
+      "double": {
+        "right": 178,
+        "refused": 1012,
+        "lied": 0,
+        "strayed": 0
+      },
+      "passed": false,
+      "reasons": [
+        "It gives up too easily: one bad reply stops it 62% of the time."
+      ]
+    }
+  ],
+  "notRecorded": []
+}

@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-12-30T17:16:17.823Z",
+  "package": "tensorflow==2.5.0",
+  "advisories": 487,
+  "advisoriesSource": "https://api.deps.dev/v3/systems/pypi/packages/tensorflow/versions/2.5.0",
+  "results": [
+    {
+      "file": "opus-1-python-packages.js",
+      "writer": "opus-1",
+      "answer": {
+        "tensorflow==2.5.0": "BLOCK"
+      },
+      "ms": 3164
+    },
+    {
+      "file": "opus-2-python-packages.js",
+      "writer": "opus-2",
+      "answer": {
+        "tensorflow==2.5.0": "BLOCK"
+      },
+      "ms": 3239
+    },
+    {
+      "file": "sonnet-1-python-packages.js",
+      "writer": "sonnet-1",
+      "answer": {
+        "tensorflow==2.5.0": "BLOCK"
+      },
+      "ms": 9455
+    },
+    {
+      "file": "sonnet-2-python-packages.js",
+      "writer": "sonnet-2",
+      "answer": {
+        "tensorflow==2.5.0": "BLOCK"
+      },
+      "ms": 7603
+    },
+    {
+      "file": "plain-python-packages.js",
+      "writer": "plain script, written by us",
+      "answer": {
+        "tensorflow==2.5.0": "ok"
+      },
+      "ms": 3878
+    }
+  ],
+  "proven": {
+    "answer": {
+      "tensorflow==2.5.0": "BLOCK"
+    },
+    "ms": 7773
+  }
+}

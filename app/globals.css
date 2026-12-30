@@ -1,0 +1,917 @@
+/* A glazed tile wall. Right answers join into one pattern, a refusal is a blank tile, and a lie is
+   the tile that was set wrong. Orange means a wrong answer and nothing else. */
+:root {
+  color-scheme: light dark;
+  --ground: #eef2fc;
+  --raised: #ffffff;
+  --ink: #111b47;
+  --soft: #48548a;
+  --line: #bcc8ea;
+  --field: #2747c4;
+  --on-field: #ffffff;
+  --on-field-soft: #d9e1ff;
+  --tile: #2747c4;
+  --motif: #a9bbff;
+  --blank: #ffffff;
+  --blank-edge: #8898cf;
+  --lie: #ff6a2b;
+  --on-lie: #2a0d00;
+  --pad: clamp(1rem, 4vw, 4rem);
+  --grout: 3px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0b1130;
+    --raised: #131b42;
+    --ink: #e8ecff;
+    --soft: #a9b5e3;
+    --line: #2f3c78;
+    --field: #1a2a74;
+    --on-field-soft: #c3cffb;
+    --tile: #3454c9;
+    --motif: #1c2f86;
+    --blank: #0b1130;
+    --blank-edge: #6474ba;
+    --lie: #ff7d42;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--blank-edge) var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--text), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+::selection {
+  background: var(--tile);
+  color: #fff;
+}
+h1,
+h2 {
+  font-family: var(--display), system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  margin: 0;
+}
+h2 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+}
+h3,
+h4 {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  margin: 0;
+}
+p {
+  margin: 0;
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+code,
+pre,
+textarea {
+  font-family: var(--mono), ui-monospace, monospace;
+  font-size: 0.9375em;
+}
+code {
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.front :focus-visible {
+  outline-color: var(--on-field);
+}
+small {
+  font-size: inherit;
+}
+.tile {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
+}
+.aside {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+button,
+select {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--blank-edge);
+  border-radius: 0;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+select:hover {
+  border-color: var(--ink);
+}
+button:active:not(:disabled) {
+  background: var(--line);
+}
+button:disabled {
+  color: var(--soft);
+  border-color: var(--line);
+  background: none;
+  cursor: default;
+}
+button.main,
+.go {
+  background: var(--tile);
+  border-color: var(--tile);
+  color: #fff;
+  font-weight: 700;
+}
+input {
+  accent-color: var(--tile);
+}
+
+/* The front: one glazed field, with two rows of real answers set into it. */
+.front {
+  background: var(--field);
+  color: var(--on-field);
+  padding-block-end: clamp(2rem, 5vw, 4rem);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding: 0.5rem var(--pad);
+}
+nav a {
+  padding-block: 0.6rem;
+  text-decoration: none;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+nav .name {
+  font-weight: 700;
+  margin-inline-end: auto;
+}
+.front header {
+  padding: clamp(1.5rem, 4vw, 3.5rem) var(--pad) clamp(1.75rem, 3.5vw, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 1.25rem clamp(1.5rem, 5vw, 5rem);
+  align-items: end;
+}
+h1 {
+  font-size: clamp(2.1rem, 5.1vw, 5.25rem);
+  grid-row: span 2;
+}
+h1 span {
+  display: block;
+}
+.front header p {
+  font-size: 1.1875rem;
+  color: var(--on-field-soft);
+}
+.doors {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.doors a {
+  padding-block: 0.7rem;
+}
+.go {
+  background: var(--on-field);
+  color: #1c35a0;
+  padding-inline: 1.25rem;
+  text-decoration: none;
+}
+.go:hover {
+  text-decoration: underline;
+}
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
+  gap: var(--grout) clamp(1rem, 3vw, 3rem);
+  padding-inline-start: var(--pad);
+  /* The crooked tile must not make a phone scroll sideways. */
+  overflow-x: clip;
+}
+.case h2 {
+  font: 700 1.25rem/1.3 var(--text), sans-serif;
+  letter-spacing: 0;
+  align-self: center;
+}
+.case h2 span {
+  display: block;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  color: var(--on-field-soft);
+}
+.answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grout);
+}
+.answers li {
+  --corner: clamp(0.75rem, 2.4vw, 2.1rem);
+  min-block-size: clamp(7rem, 13.5vw, 11.5rem);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #16266f;
+  background:
+    radial-gradient(circle at 0 0, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    radial-gradient(circle at 100% 0, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    radial-gradient(circle at 0 100%, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    radial-gradient(circle at 100% 100%, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    #f4f7ff;
+}
+.answers strong {
+  font: 800 clamp(1.15rem, 3.2vw, 2.75rem) / 1.1 var(--display), sans-serif;
+}
+.answers span {
+  font-size: clamp(0.8125rem, 1.3vw, 1.0625rem);
+  line-height: 1.25;
+}
+.answers em {
+  font-style: normal;
+  font-size: clamp(0.75rem, 1.2vw, 1rem);
+  line-height: 1.2;
+}
+/* The scripts Claude wrote. */
+.answers.many li {
+  --corner: clamp(0.6rem, 1.4vw, 1.2rem);
+  min-block-size: clamp(5rem, 7.5vw, 6.5rem);
+}
+.answers.many strong {
+  font-size: clamp(1.05rem, 1.9vw, 1.6rem);
+}
+.answers .wrong {
+  background: var(--lie);
+  color: var(--on-lie);
+  rotate: -4deg;
+  z-index: 1;
+  animation: slip 0.7s 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes slip {
+  from {
+    rotate: 0deg;
+    background: #f4f7ff;
+  }
+}
+
+main > section {
+  padding: clamp(3rem, 7vw, 6rem) var(--pad);
+}
+main > section > header {
+  display: grid;
+  gap: 1rem;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+main > .demo {
+  padding-block-end: 0;
+}
+.demo video {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 85svh;
+  aspect-ratio: auto 16 / 9;
+  background: var(--field);
+}
+
+.pickers,
+.stepper,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1rem;
+}
+.pickers label:has(select),
+.stepper label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+}
+fieldset {
+  display: flex;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  padding: 0;
+  margin-block-end: 0.25rem;
+  font-size: 0.9375rem;
+}
+fieldset input {
+  position: absolute;
+  opacity: 0;
+}
+fieldset span {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1.25rem;
+  background: var(--raised);
+  border: 1px solid var(--blank-edge);
+  margin-inline-end: -1px;
+  cursor: pointer;
+}
+fieldset label:hover span {
+  border-color: var(--ink);
+}
+fieldset :checked + span {
+  background: var(--tile);
+  border-color: var(--tile);
+  color: #fff;
+  font-weight: 700;
+}
+fieldset :focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  z-index: 1;
+}
+.about {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-start: 1rem;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: var(--grout);
+  margin: 1.5rem 0 1rem;
+}
+.counts:has(.strayed) {
+  grid-template-columns: 1fr 1fr 1.5fr 1fr;
+}
+.counts > div {
+  background: var(--raised);
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+}
+.counts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.counts dd {
+  margin: 0;
+}
+.counts strong {
+  font: 800 clamp(1.6rem, 4.4vw, 3.5rem) / 1.15 var(--display), sans-serif;
+  letter-spacing: -0.02em;
+  margin-inline-end: 0.4rem;
+}
+.counts .note {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.counts .hot {
+  background: var(--lie);
+}
+.counts .hot,
+.counts .hot .note {
+  color: var(--on-lie);
+}
+.counts .hot .tile {
+  outline: 2px solid var(--on-lie);
+}
+.verdict {
+  min-block-size: 3.5rem;
+  margin-block-end: 1.5rem;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.verdict ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.floor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+.walls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem clamp(1rem, 2vw, 2rem);
+}
+figure {
+  margin: 0;
+  min-inline-size: 0;
+}
+figure p {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+figure .tally {
+  color: var(--ink);
+  margin-block: 0.15rem 0.6rem;
+}
+.double,
+.reveal {
+  grid-column: 1 / -1;
+}
+canvas {
+  display: block;
+  /* The wall keeps 5px around its tiles for the ring, so pull it back in line with the text. */
+  inline-size: calc(100% + 10px);
+  margin: -5px;
+  /* The most it may take. Once every day has run, wall.tsx makes it as high as its tiles. */
+  block-size: 11rem;
+  max-block-size: 11rem;
+  cursor: pointer;
+}
+.double canvas {
+  block-size: 34rem;
+  max-block-size: 34rem;
+}
+.reveal {
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+  max-width: 60ch;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+.reveal input {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  margin: 0.15rem 0 0;
+  flex: none;
+}
+
+aside {
+  position: sticky;
+  inset-block-start: 1rem;
+  max-block-size: calc(100svh - 2rem);
+  overflow: auto;
+  background: var(--raised);
+  padding: 1.25rem;
+  scroll-margin: 1rem;
+}
+.stepper {
+  gap: 0.5rem;
+}
+.stepper label {
+  flex: 1 1 8rem;
+}
+.day-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.3125rem;
+  margin-block: 1.25rem 1rem;
+}
+.story h3 {
+  margin-block: 1.25rem 0.35rem;
+}
+.story h3:first-child {
+  margin-block-start: 0;
+}
+.story ol {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+.story li > p {
+  margin-block: 0.15rem 0.5rem;
+}
+.stale {
+  opacity: 0.6;
+}
+table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  margin-block: 0.5rem;
+}
+th,
+td {
+  text-align: start;
+  vertical-align: top;
+  padding: 0.45rem 0.6rem 0.45rem 0;
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+aside table {
+  table-layout: fixed;
+}
+thead th {
+  color: var(--soft);
+}
+td.wrong,
+.wrong td:last-child {
+  background: var(--lie);
+  color: var(--on-lie);
+  font-weight: 700;
+  padding-inline-start: 0.6rem;
+}
+.gap td:last-child {
+  outline: 1px solid var(--blank-edge);
+  outline-offset: -3px;
+  padding-inline-start: 0.6rem;
+}
+
+.edit {
+  background: var(--field);
+  color: var(--on-field);
+}
+.edit > header p {
+  color: var(--on-field-soft);
+}
+.edit :focus-visible {
+  outline-color: var(--on-field);
+}
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--grout);
+}
+.editor > div {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+textarea {
+  display: block;
+  inline-size: 100%;
+  block-size: 34rem;
+  resize: vertical;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--raised);
+  color: var(--ink);
+  caret-color: var(--lie);
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.edit textarea:focus-visible {
+  outline-offset: 0;
+}
+.outcome {
+  padding-inline-start: clamp(0rem, 2.5vw, 2.5rem);
+  padding-block-start: 2rem;
+}
+.outcome h3 {
+  margin-block-start: 1rem;
+}
+.outcome .counts {
+  grid-template-columns: 1fr;
+  margin-block: 0;
+  color: var(--ink);
+}
+.outcome .counts .note {
+  display: none;
+}
+.outcome .counts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+}
+.outcome .counts strong {
+  font-size: 1.75rem;
+}
+.outcome button {
+  border-color: transparent;
+}
+.edit .main {
+  background: var(--on-field);
+  color: #1c35a0;
+}
+
+/* The study: twelve scripts as tiles from the wall, sorted by what it took to make them lie. */
+main > .study {
+  padding-block-start: 0;
+  scroll-margin-block-start: 2rem;
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
+  gap: 0.75rem clamp(1rem, 3vw, 3rem);
+  align-items: center;
+}
+.group + .group {
+  margin-block-start: 1.25rem;
+}
+.group h3 strong {
+  display: block;
+  font: 800 clamp(2.5rem, 5vw, 4.5rem) / 1 var(--display), sans-serif;
+}
+.group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--grout);
+}
+.group li {
+  --corner: clamp(0.7rem, 1.5vw, 1.35rem);
+  min-block-size: clamp(6rem, 10vw, 9rem);
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font-size: clamp(0.8125rem, 1.15vw, 1rem);
+  line-height: 1.35;
+}
+.group .right {
+  color: #fff;
+  background:
+    radial-gradient(circle at 0 0, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    radial-gradient(circle at 100% 0, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    radial-gradient(circle at 0 100%, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    radial-gradient(circle at 100% 100%, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
+    var(--tile);
+}
+.group .refused {
+  background: var(--blank);
+  border: 3px solid var(--blank-edge);
+}
+.group .lied {
+  background: var(--lie);
+  color: var(--on-lie);
+  rotate: -3deg;
+  scale: 0.93;
+}
+.study > p {
+  margin-block-start: 1.5rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+.scroll table {
+  min-inline-size: 52rem;
+}
+.scroll td,
+.scroll th {
+  padding-inline: 0.6rem 1.25rem;
+  overflow-wrap: normal;
+}
+details {
+  margin-block-start: 1.25rem;
+}
+summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+
+.use {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+main > .use > header {
+  margin: 0;
+}
+main > .use > header,
+.flow,
+.steps {
+  grid-column: 1 / -1;
+}
+/* Four arrows that fit into each other, so the order needs no other sign. */
+.flow {
+  --tip: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.flow li {
+  background: var(--field);
+  color: var(--on-field-soft);
+  padding: 1.5rem calc(var(--tip) + 0.5rem) 1.5rem calc(var(--tip) + 1rem);
+  margin-inline-end: calc(var(--grout) * 2 - var(--tip));
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%);
+}
+.flow li:first-child {
+  padding-inline-start: 1.5rem;
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+.flow li:last-child {
+  margin-inline-end: 0;
+}
+.flow strong {
+  display: block;
+  color: var(--on-field);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  margin-block-end: 0.35rem;
+}
+.steps,
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+}
+.tools {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem 2rem;
+}
+.tools dt code {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+.tools dd {
+  margin: 0;
+}
+.snippet {
+  background: var(--raised);
+  display: grid;
+  justify-items: start;
+}
+pre {
+  margin: 0;
+  padding: 1.5rem;
+  overflow: auto;
+  inline-size: 100%;
+  line-height: 1.6;
+}
+.snippet button {
+  margin: 0 1.5rem 1.5rem;
+}
+
+main > .limits {
+  padding-block-start: 0;
+  scroll-margin-block-start: 2rem;
+}
+.limits dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.75rem clamp(1.5rem, 5vw, 5rem);
+  margin: 0;
+}
+.limits dt {
+  font-weight: 700;
+}
+.limits dd {
+  margin: 0;
+  max-width: 62ch;
+}
+footer {
+  background: var(--field);
+  color: var(--on-field);
+  padding: 1.5rem var(--pad);
+}
+
+@media (max-width: 62rem) {
+  .front header,
+  .case,
+  .group,
+  .floor,
+  .editor,
+  .use {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .front header {
+    gap: 1rem;
+  }
+  h1 {
+    grid-row: auto;
+  }
+  .case {
+    gap: 0.6rem;
+    padding-inline-start: 0;
+  }
+  .case h2 {
+    padding-inline: var(--pad);
+  }
+  .case .answers + h2 {
+    margin-block-start: 1rem;
+  }
+  .group h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  aside {
+    position: static;
+    max-block-size: none;
+  }
+  .outcome {
+    padding: 1rem 0 0;
+  }
+  .flow {
+    --tip: 0.9rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow li,
+  .flow li:first-child {
+    padding: calc(var(--tip) + 0.75rem) 1.25rem;
+    margin: 0 0 calc(var(--grout) * 2 - var(--tip));
+    clip-path: polygon(0 0, 50% var(--tip), 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
+  }
+  .flow li:first-child {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
+  }
+  .flow li:last-child {
+    margin: 0;
+  }
+  .double canvas {
+    block-size: 28rem;
+    max-block-size: 28rem;
+  }
+}
+@media (max-width: 45rem) {
+  nav {
+    gap: 0 1.1rem;
+  }
+  nav .name {
+    flex-basis: 100%;
+  }
+  .limits dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .front header {
+    padding-block: 0.75rem 1.25rem;
+  }
+  .front header p {
+    font-size: 1.0625rem;
+  }
+  .case h2 {
+    font-size: 1.0625rem;
+  }
+  .answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .answers li {
+    --corner: 0.6rem;
+  }
+  .group ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stepper label {
+    flex-basis: 100%;
+  }
+  .stepper button {
+    flex: 1;
+  }
+  .walls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bench > .counts .note {
+    display: none;
+  }
+  .counts > div {
+    padding: 0.6rem;
+  }
+  .bench > .counts strong {
+    display: block;
+  }
+  textarea {
+    block-size: 24rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .answers .wrong {
+    animation: none;
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Python packages",
+  "question": "Should the release be blocked because one of these Python packages has a known security hole?",
+  "quickFrom": "opus-1-python-packages.js"
+}

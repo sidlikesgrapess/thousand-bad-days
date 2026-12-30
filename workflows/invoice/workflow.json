@@ -1,0 +1,5 @@
+{
+  "title": "Invoices",
+  "question": "How many US dollars is this invoice worth at the latest rate, in whole dollars?",
+  "quickFrom": "A Claude agent wrote the quick version with this server, saw it fail prove, and fixed it until it passed. The proven version is its second try, unchanged."
+}
