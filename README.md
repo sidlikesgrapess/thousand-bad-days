@@ -1,5 +1,7 @@
 # Thousand Bad Days
 
+[![A duck says ok while its bill grows across the page, with a tag that reads 487 known holes](public/page.jpg)](https://sidlikesgrapess.github.io/thousand-bad-days/)
+
 **Your agent's workflow worked today. Find out what it says on a bad day, before you let it run on its own.**
 
 Agents write code that joins several APIs, and people let it run every night. Then one service sends back an odd reply, and the code gives a confident wrong answer. No error, no log line, nothing to notice.
@@ -142,6 +144,6 @@ Every outside call goes through Produck's MCP server. Nothing here talks to a se
 
 Recording, breaking replies and comparing with a clean run is not a new idea. [stutter](https://github.com/Leo-Zh9/llm-agent-api-fault-injection) does it for LLM agents and their tool calls. We apply it to workflows for Produck, treat "I can't tell" as a good answer, and use the result to decide what may run.
 
-The `invoice` example uses [rates by Exchange Rate API](https://www.exchangerate-api.com) and [Frankfurter](https://frankfurter.dev). The fonts are Anybody and Atkinson Hyperlegible, under the SIL Open Font License.
+The `invoice` example uses [rates by Exchange Rate API](https://www.exchangerate-api.com) and [Frankfurter](https://frankfurter.dev). The fonts are Bricolage Grotesque and Atkinson Hyperlegible, under the SIL Open Font License.
 
 Written with Claude Code.
