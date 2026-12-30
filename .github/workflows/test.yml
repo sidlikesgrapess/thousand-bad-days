@@ -1,17 +1,12 @@
-name: Test and publish the page
+name: Test
 on:
   push:
     branches: [main]
 permissions:
   contents: read
-  pages: write
-  id-token: write
 jobs:
-  page:
+  test:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -26,10 +21,3 @@ jobs:
       - run: pnpm test
       - run: for id in $(ls workflows); do pnpm prove $id; done
       - run: pnpm build
-        env:
-          BASE_PATH: /thousand-bad-days
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: out
-      - id: deploy
-        uses: actions/deploy-pages@v5
