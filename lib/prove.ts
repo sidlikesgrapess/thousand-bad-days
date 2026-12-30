@@ -46,7 +46,6 @@ const LOGIN = {
   public: "works without a login",
   instant: "works without a login of your own",
   ready: "already connected",
-  connect_required: "needs a login, which the person connects in Produck first",
 };
 
 /** Asks Produck who else does the job, for each route whose lasting trouble makes the workflow lie. */
@@ -72,8 +71,8 @@ export async function others(produck: Produck, name: string, { report }: Replay,
         .filter(({ id }) => !${JSON.stringify([...new Set(used.map(providerOf))])}.includes(id))
         .slice(0, 3)
         .map(async ({ id }) => {
-          const { candidates } = await produck.search(query, { provider: id });
-          return candidates.find((c) => c.auth_status !== "connect_required") ?? candidates[0];
+          // The best match, even if it needs a login. A worse route that is open would only mislead.
+          return (await produck.search(query, { provider: id })).candidates[0];
         }));
     }));
     return found.map((candidates) => candidates.filter(Boolean).map(({ routeId, summary, auth_status, learned_quirks }) =>
@@ -82,17 +81,20 @@ export async function others(produck: Produck, name: string, { report }: Replay,
   try {
     const found = await produck.result<Candidate[][]>("search", look, signal);
     // In Produck's own order, best match first.
+    const open = (candidate: Candidate) => candidate.auth_status !== "connect_required";
+    const closed = [...new Set(found.flat().filter((one) => !open(one)).map(({ routeId }) => routeId))];
     const best = found.flatMap((candidates, i) =>
-      candidates.map(({ routeId, summary, auth_status, learned_quirks = [] }) => {
+      candidates.filter(open).map(({ routeId, summary, auth_status, learned_quirks = [] }) => {
         const quirks = learned_quirks.slice(0, 3).map(({ rule }) => `\n  Produck has learned: ${rule}`);
-        return `- next to ${[...weak][i]}: ${routeId}${summary ? ` (${summary})` : ""}: ${LOGIN[auth_status] ?? auth_status}${quirks.join("")}`;
+        return `- next to ${[...weak][i]}: ${routeId}${summary ? ` (${summary})` : ""}: ${LOGIN[auth_status as keyof typeof LOGIN] ?? auth_status}${quirks.join("")}`;
       }),
     );
     return [
       advice,
       best.length
         ? `The closest other routes in Produck's search. They may do something else, so check that they fit:\n${best.join("\n")}`
-        : "Produck's search found no other service for this.",
+        : "Produck's search found no other service for this that works without a login.",
+      ...(closed.length ? [`These need a login, which the person connects in Produck first: ${closed.join(", ")}`] : []),
       ...(used.some((request) => providerOf(request) === "firecrawl")
         ? []
         : ["firecrawl:post:/scrape also works without a login and reads any public page or JSON API, so a service that Produck does not list can be the second one."]),
@@ -239,7 +241,7 @@ export async function runProven(produck: Produck, name: string, input: unknown, 
     `Input: ${short(used)}, ${same ? "the one it was proven on." : "not the one it was proven on, so nobody tested this case."}`,
     `Services it called: ${services.map(([id, made]) => `${id} (${made!.length} ${made!.length === 1 ? "call" : "calls"})`).join(", ") || "none"}.`,
     bad.length
-      ? `Bad replies it really got on the way (${bad.length}). Nobody put these in:${callLines(bad, 40)}`
+      ? `Calls that really went wrong on the way (${bad.length}). Nobody put these in:${callLines(bad, 40)}`
       : "Every reply on the way was good.",
   ].join("\n");
   if (error !== undefined) throw new ProduckError(bad.length ? "unavailable" : "code", `${name} gave no answer: ${error}\n${context}`);

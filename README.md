@@ -11,6 +11,17 @@ Thousand Bad Days is an MCP server that sits between your agent and [Produck](ht
 
 [Try it in your browser](https://sidlikesgrapess.github.io/thousand-bad-days/), without a key. [Watch the demo](https://sidlikesgrapess.github.io/thousand-bad-days/demo.mp4) (2 minutes, no sound). Built for Quackathon, December 2026.
 
+## An agent using it, start to finish
+
+We gave a fresh Claude agent our four tools and one job: convert invoices to US dollars every night, with nobody watching. We asked it to prove the version it would normally write before improving it.
+
+1. It found an exchange rate route with `search` and wrote [9 lines of code](workflows/invoice/quick.js).
+2. `prove` said **NOT PASSED**. After one empty reply, the amount came out as `null`, with no error.
+3. It added a second source, checked that the two rates agree, and proved [the new version](workflows/invoice/proven.js): **PASSED**.
+4. `run` converted 5,000 EUR live.
+
+Every call and reply is in [study/invoice-session.jsonl](study/invoice-session.jsonl), and the prompt in [study/invoice-prompt.md](study/invoice-prompt.md).
+
 ## This really happened
 
 On 30 December 2026 we asked, live through Produck: is `tensorflow==2.5.0` safe to release?
@@ -27,26 +38,15 @@ Four scripts that Claude wrote for the same job got this one right. So we tried 
 
 ## 12 workflows by Claude, on their bad days
 
-Two Opus and two Sonnet writers each wrote three workflows: check Python packages, check a company before paying it, and call off an outdoor event. [The prompt](study/prompt.md) said they would run every night and did not mention testing. On a good day they agreed on almost everything.
+Two Opus and two Sonnet writers each wrote three workflows: check Python packages, check a company before paying it, and call off an outdoor event. [The prompt](study/prompt.md) said they would run every night and did not mention testing. On a good day they agreed on everything except one company that does not exist: two said `REJECT` and two said `unknown`.
 
 - **6 of 12** gave a wrong answer without an error after a single bad reply.
-- **4 of 12** never lied, but gave up on more than half of the single bad replies.
+- **4 of 12** never lied, but one bad reply left part of the answer "unknown" more than half the time, which misses our limit. The rest of the answer was right.
 - **2 of 12** passed.
 
 Not every lie is dangerous: the two company checks that failed turned away a good company. And for Python packages, an empty reply looks exactly like the normal reply for a clean package, so no code that asks only one service can tell. It needs a second source.
 
-All numbers are in [study/results.json](study/results.json), and the live answers in [study/live.json](study/live.json).
-
-## An agent using it
-
-We gave a fresh Claude agent our four tools and one job: convert invoices to US dollars every night, with nobody watching. We asked it to prove the version it would normally write before improving it.
-
-1. It found an exchange rate route with `search` and wrote [9 lines of code](workflows/invoice/quick.js).
-2. `prove` said **NOT PASSED**. After one empty reply, the amount came out as `null`, with no error.
-3. It added a second source, checked that the two rates agree, and proved [the new version](workflows/invoice/proven.js): **PASSED**.
-4. `run` converted 5,000 EUR live.
-
-The whole session, every call and reply, is in [study/invoice-session.jsonl](study/invoice-session.jsonl).
+`pnpm study` replays all 12 offline and checks them against [study/results.json](study/results.json). The live answers above are in [study/live.json](study/live.json).
 
 ## Set it up
 
@@ -78,12 +78,13 @@ Then ask your agent, for example:
 
 > Write a workflow that checks whether a company is active before we pay it. Prove it, and fix it until it passes.
 
-Workflows that pass are saved in this repo's `workflows/` folder, or in `WORKFLOWS_DIR` if you set it.
+Workflows that pass are saved in this repo's `workflows/` folder, or in `WORKFLOWS_DIR` if you set it (the examples are not there, then).
 
 ### Without an agent
 
 ```bash
 pnpm prove python-packages   # replay offline, no key needed (also: vendor, event, invoice)
+pnpm study                   # replay the 12 study workflows, no key needed
 pnpm test                    # no key or network needed
 pnpm build && pnpm start     # the web page
 ```
@@ -125,7 +126,7 @@ Every outside call goes through Produck's MCP server. Nothing here talks to a se
 - **Retries:** up to three tries, waiting longer each time and following `Retry-After`. `execute` is sent again only when it is certain that nothing ran, because the code might change something.
 - **Your key** is removed from every reply and error before anything else sees it. It is never saved.
 - **Code from an agent** runs live only inside Produck. On your computer it is only replayed, in a separate process with no network, no environment, and no files beyond the two it is made of.
-- **`run` refuses** a workflow that was never proven, or was edited afterwards. It lists every bad reply it really got on the way.
+- **`run` refuses** a workflow that was never proven, or was edited afterwards. It lists every call that really went wrong on the way.
 
 ## What a pass does not promise
 

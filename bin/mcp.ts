@@ -3,7 +3,7 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, type CallToolResult, ListToolsRequestSchema, type Tool } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { explain, Produck, troubleIn } from "../lib/produck.ts";
+import { explain, Produck, ProduckError, troubleIn } from "../lib/produck.ts";
 import { proveLive, runProven } from "../lib/prove.ts";
 
 const produck = new Produck({ key: process.env.PRODUCK_API_KEY, baseUrl: process.env.PRODUCK_BASE_URL });
@@ -43,7 +43,7 @@ code is async (input) => { const { status, body, body_truncated } = await produc
   },
   {
     name: "run",
-    description: `Run a workflow that prove has saved, once, live through Produck. You get its answer, which parts it answered "unknown", the services it called, and any bad replies it really got on the way. Treat "unknown", and an error, as "could not tell", never as an answer. It refuses a workflow that was not proven, or whose code changed since. The proof was made on one input, so another input is less certain, and the text says so.`,
+    description: `Run a workflow that prove has saved, once, live through Produck. You get its answer, which parts it answered "unknown", the services it called, and any calls that really went wrong on the way. Treat "unknown", and an error, as "could not tell", never as an answer. It refuses a workflow that was not proven, or whose code changed since. The proof was made on one input, so another input is less certain, and the text says so.`,
     inputSchema: schemaOf(use),
     annotations: { openWorldHint: true },
   },
@@ -90,7 +90,11 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }, { signal }) =
   try {
     return await answer(params.name, params.arguments, signal);
   } catch (error) {
-    const text = error instanceof z.ZodError ? `These arguments do not fit:\n${z.prettifyError(error)}` : explain(error);
+    let text = error instanceof z.ZodError ? `These arguments do not fit:\n${z.prettifyError(error)}` : explain(error);
+    // Produck does not say which service it was, so at least narrow it down.
+    const routes = String(params.arguments?.code).match(/[\w-]+:(?:get|post|put|patch|delete):\/[^\s"'`]*/g);
+    if (error instanceof ProduckError && error.kind === "connect" && routes)
+      text += `\nIt is one of these: ${[...new Set(routes)].join(", ")}. produck.getRoute in search shows each one's auth_status.`;
     return { content: [{ type: "text", text }], isError: true };
   }
 });

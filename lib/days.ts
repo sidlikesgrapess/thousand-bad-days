@@ -75,7 +75,7 @@ const MAX_ATTEMPTS = 400;
 const STOPPED = `Stopped after ${MAX_ATTEMPTS} calls`;
 const TIMEOUT_MS = 10_000;
 const MAX_DOUBLE = 20_000;
-/** A workflow that gives up at every hiccup never lies, and is no use to anyone either. */
+/** A workflow that says "unknown" at every hiccup never lies, and is no use to anyone either. */
 const MAX_REFUSED = 0.5;
 
 const keyOf = (r: Request) => JSON.stringify([r.route_id, r.path_params ?? {}, r.query ?? {}, r.headers ?? {}, r.body ?? null]);
@@ -431,7 +431,7 @@ export async function prove(
   if (endless) reasons.push(`On ${endless} bad days it was still asking after ${MAX_ATTEMPTS} calls.`);
   if (strayed) reasons.push(`On ${strayed} bad days it asked for data that was never recorded.`);
   if (refused > MAX_REFUSED)
-    reasons.push(`It gives up too easily: one bad reply stops it ${Math.round(refused * 100)}% of the time.`);
+    reasons.push(`One bad reply leaves some or all of the answer unknown ${Math.round(refused * 100)}% of the time. The limit is ${MAX_REFUSED * 100}%.`);
 
   return {
     answer: good.output,

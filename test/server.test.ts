@@ -290,10 +290,10 @@ test("the MCP server, driven over stdio by a real client", async () => {
     assert.match(quick.text, /right \d+ \([\d.]+%\), refused \d+ .*, lied \d+/);
     assert.match(quick.text, /Call 1 of 1, osv:get:\/items\/\{id\}.*: got 429/);
     assert.match(quick.text, /It answered: \{"a":"ok"\}/);
-    // In the order Produck's search gave them.
+    // Those that need a login are only named.
     assert.match(
       quick.text,
-      /- next to osv:get:\/items\/\{id\}: gitlab:.*needs a login.*\n- next to osv:.*: deps:get:\/items\/\{id\} \(severe items: Look up an item\): works without a login\n  Produck has learned: Include query\.version\./,
+      /- next to osv:get:\/items\/\{id\}: deps:get:\/items\/\{id\} \(severe items: Look up an item\): works without a login\n  Produck has learned: Include query\.version\.\nThese need a login.*: gitlab:/,
     );
     assert.match(quick.text, /Nothing was saved/);
 
@@ -351,7 +351,7 @@ test("a proven workflow runs live, and nothing else does", async () => {
     const torn = await command("live.ts", ["two-sources"], env);
     assert.equal(torn.code, 0, torn.printed);
     assert.match(torn.printed, /could not tell \("unknown"\): a\nInput: "a", the one it was proven on/);
-    assert.match(torn.printed, /really got on the way \(2\).*\n- osv:get.*: answered 429, then answered 200, but the body was cut off/);
+    assert.match(torn.printed, /really went wrong on the way \(2\).*\n- osv:get.*: answered 429, then answered 200, but the body was cut off/);
 
     only("osv", { status: 500, body: {} });
     const down = await use("run", { name: "two-sources" });

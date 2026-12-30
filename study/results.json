@@ -258,7 +258,7 @@
       },
       "passed": false,
       "reasons": [
-        "It gives up too easily: one bad reply stops it 62% of the time."
+        "One bad reply leaves some or all of the answer unknown 62% of the time. The limit is 50%."
       ]
     },
     {
@@ -286,7 +286,7 @@
       },
       "passed": false,
       "reasons": [
-        "It gives up too easily: one bad reply stops it 62% of the time."
+        "One bad reply leaves some or all of the answer unknown 62% of the time. The limit is 50%."
       ]
     },
     {
@@ -314,7 +314,7 @@
       },
       "passed": false,
       "reasons": [
-        "It gives up too easily: one bad reply stops it 62% of the time."
+        "One bad reply leaves some or all of the answer unknown 62% of the time. The limit is 50%."
       ]
     },
     {
@@ -342,7 +342,7 @@
       },
       "passed": false,
       "reasons": [
-        "It gives up too easily: one bad reply stops it 62% of the time."
+        "One bad reply leaves some or all of the answer unknown 62% of the time. The limit is 50%."
       ]
     }
   ],

@@ -13,6 +13,7 @@
     "mcp": "node --env-file-if-exists=.env bin/mcp.ts",
     "prove": "node bin/prove.ts",
     "live": "node --env-file-if-exists=.env bin/live.ts",
+    "study": "node bin/study.ts",
     "test": "node --test test/*.test.ts components/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
