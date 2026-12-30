@@ -1,39 +1,21 @@
-/* A glazed tile wall. Right answers join into one pattern, a refusal is a blank tile, and a lie is
-   the tile that was set wrong. Orange means a wrong answer and nothing else. */
+/* Drawn in chalk and paint on a dark ground. The drawings are playful, the text is plain. Yellow is a
+   right answer, grey is an honest "I can't tell", and red is a lie and nothing else. */
 :root {
-  color-scheme: light dark;
-  --ground: #eef2fc;
-  --raised: #ffffff;
-  --ink: #111b47;
-  --soft: #48548a;
-  --line: #bcc8ea;
-  --field: #2747c4;
-  --on-field: #ffffff;
-  --on-field-soft: #d9e1ff;
-  --tile: #2747c4;
-  --motif: #a9bbff;
-  --blank: #ffffff;
-  --blank-edge: #8898cf;
-  --lie: #ff6a2b;
-  --on-lie: #2a0d00;
-  --pad: clamp(1rem, 4vw, 4rem);
-  --grout: 3px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0b1130;
-    --raised: #131b42;
-    --ink: #e8ecff;
-    --soft: #a9b5e3;
-    --line: #2f3c78;
-    --field: #1a2a74;
-    --on-field-soft: #c3cffb;
-    --tile: #3454c9;
-    --motif: #1c2f86;
-    --blank: #0b1130;
-    --blank-edge: #6474ba;
-    --lie: #ff7d42;
-  }
+  color-scheme: dark;
+  --ground: #242321;
+  --raised: #302e2b;
+  --deep: #1b1a19;
+  --chalk: #f3efe6;
+  --soft: #bdbfb7;
+  --line: #57544e;
+  --grey: #8d9793;
+  --duck: #ffd24a;
+  --lie: #ff6f59;
+  --sky: #8fd0ea;
+  --green: #9fd68a;
+  --pad: max(clamp(1.125rem, 4.9vw, 4.375rem), calc(50% - 40.625rem));
+  /* Corners that no ruler made. */
+  --cut: 14px 9px 16px 8px / 9px 15px 8px 13px;
 }
 
 * {
@@ -41,50 +23,62 @@
 }
 html {
   scroll-behavior: smooth;
-  scrollbar-color: var(--blank-edge) var(--ground);
+  scrollbar-color: var(--grey) var(--ground);
   -webkit-text-size-adjust: 100%;
 }
 body {
   margin: 0;
   background: var(--ground);
-  color: var(--ink);
-  font: 400 1.0625rem/1.55 var(--text), system-ui, sans-serif;
+  color: var(--chalk);
+  font: 400 1.125rem/1.6 var(--text), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 ::selection {
-  background: var(--tile);
-  color: #fff;
+  background: var(--duck);
+  color: var(--ground);
 }
 h1,
 h2 {
   font-family: var(--display), system-ui, sans-serif;
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   margin: 0;
 }
 h2 {
-  font-size: clamp(1.75rem, 4vw, 3rem);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.6vw, 1.4rem);
+  font-size: clamp(1.75rem, 3.4vw, 2.875rem);
+  line-height: 1.1;
+}
+h2 .ink {
+  flex: none;
+  inline-size: clamp(3.75rem, 6.4vw, 5.75rem);
 }
 h3,
 h4 {
-  font-size: 1.0625rem;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.35;
   margin: 0;
 }
+h4 {
+  font-size: 1.0625rem;
+}
 p {
   margin: 0;
-  max-width: 68ch;
+  max-width: 66ch;
   text-wrap: pretty;
 }
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
 a:hover {
   text-decoration-thickness: 2px;
+  text-decoration-color: var(--duck);
 }
 code,
 pre,
@@ -95,72 +89,115 @@ textarea {
 code {
   overflow-wrap: anywhere;
 }
+ul,
+ol,
+dl,
+dd,
+figure {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--sky);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
-.front :focus-visible {
-  outline-color: var(--on-field);
+.ink {
+  filter: url(#wobble);
+  overflow: visible;
 }
-small {
-  font-size: inherit;
-}
-.tile {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+.mark {
   flex: none;
 }
 .aside {
   color: var(--soft);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
+/* Buttons. */
 button,
-select {
-  min-block-size: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--blank-edge);
-  border-radius: 0;
-  background: var(--raised);
-  color: var(--ink);
+.go,
+fieldset span {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 2.875rem;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--chalk);
   font: inherit;
   cursor: pointer;
 }
-button:hover:not(:disabled),
-select:hover {
-  border-color: var(--ink);
+button::before,
+.go::before,
+fieldset span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--raised);
+  border: 2px solid var(--grey);
+  border-radius: var(--cut);
+}
+button:hover:not(:disabled)::before,
+fieldset label:hover span::before {
+  border-color: var(--chalk);
 }
 button:active:not(:disabled) {
-  background: var(--line);
+  translate: 0 1px;
 }
 button:disabled {
-  color: var(--soft);
-  border-color: var(--line);
-  background: none;
+  color: var(--grey);
   cursor: default;
 }
+button:disabled::before {
+  background: none;
+  border-color: var(--line);
+}
 button.main,
-.go {
-  background: var(--tile);
-  border-color: var(--tile);
-  color: #fff;
+.go,
+fieldset :checked + span {
+  color: var(--ground);
   font-weight: 700;
 }
+button.main::before,
+.go::before,
+fieldset :checked + span::before {
+  background: var(--duck);
+  border-color: var(--duck);
+}
+button.main:hover::before,
+.go:hover::before {
+  background: #ffdf7d;
+  border-color: #ffdf7d;
+}
+select {
+  min-block-size: 2.875rem;
+  max-inline-size: 100%;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--grey);
+  border-radius: var(--cut);
+  background: var(--raised);
+  color: var(--chalk);
+  font: inherit;
+  cursor: pointer;
+}
+select:hover {
+  border-color: var(--chalk);
+}
 input {
-  accent-color: var(--tile);
+  accent-color: var(--duck);
 }
 
-/* The front: one glazed field, with two rows of real answers set into it. */
-.front {
-  background: var(--field);
-  color: var(--on-field);
-  padding-block-end: clamp(2rem, 5vw, 4rem);
-}
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.5rem;
-  padding: 0.5rem var(--pad);
+  align-items: center;
+  gap: 0 1.9rem;
+  padding: 1rem var(--pad) 0;
 }
 nav a {
   padding-block: 0.6rem;
@@ -168,139 +205,135 @@ nav a {
 }
 nav a:hover {
   text-decoration: underline;
+  text-decoration-color: var(--duck);
 }
 nav .name {
-  font-weight: 700;
+  font: 700 1.4375rem/1.3 var(--display), sans-serif;
+  letter-spacing: -0.01em;
   margin-inline-end: auto;
 }
-.front header {
-  padding: clamp(1.5rem, 4vw, 3.5rem) var(--pad) clamp(1.75rem, 3.5vw, 3rem);
-  display: grid;
-  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
-  gap: 1.25rem clamp(1.5rem, 5vw, 5rem);
-  align-items: end;
+
+/* The opening. On a wide screen the text sits around the bill, and every size follows the drawing. */
+#top {
+  position: relative;
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.duck-big {
+  display: block;
+  inline-size: 100%;
+}
+.duck-big text {
+  font-family: var(--display), sans-serif;
+  font-weight: 700;
+}
+.duck-big.wide {
+  position: absolute;
+  inset-block-start: 0;
+}
+.duck-big.tall {
+  display: none;
+}
+.hello,
+.truth {
+  position: relative;
+  margin-inline-start: 38.9cqw;
+}
+.hello {
+  padding-block-start: 3.4cqw;
 }
 h1 {
-  font-size: clamp(2.1rem, 5.1vw, 5.25rem);
-  grid-row: span 2;
+  font-size: 6.1cqw;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 h1 span {
   display: block;
 }
-.front header p {
-  font-size: 1.1875rem;
-  color: var(--on-field-soft);
+.lie {
+  color: var(--lie);
+}
+.say {
+  margin-block-start: 13.6cqw;
+  max-inline-size: 33.5cqw;
+  font-size: 1.25rem;
+  line-height: 1.5;
 }
 .doors {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
-}
-.doors a {
-  padding-block: 0.7rem;
+  gap: 1rem 2rem;
+  margin-block-start: 2rem;
 }
 .go {
-  background: var(--on-field);
-  color: #1c35a0;
-  padding-inline: 1.25rem;
+  font-size: 1.1875rem;
+  padding: 0.7rem 1.6rem;
   text-decoration: none;
 }
-.go:hover {
-  text-decoration: underline;
-}
-.case {
+.truth {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
-  gap: var(--grout) clamp(1rem, 3vw, 3rem);
-  padding-inline-start: var(--pad);
-  /* The crooked tile must not make a phone scroll sideways. */
-  overflow-x: clip;
+  gap: 0.75rem;
+  margin-block-start: 3.5rem;
+  padding-inline-end: 1.125rem;
 }
-.case h2 {
-  font: 700 1.25rem/1.3 var(--text), sans-serif;
-  letter-spacing: 0;
-  align-self: center;
+.truth p {
+  max-inline-size: 40rem;
 }
-.case h2 span {
-  display: block;
-  font-weight: 400;
-  font-size: 1.0625rem;
-  color: var(--on-field-soft);
+.bill {
+  transform-origin: 356px 360px;
+  animation: grow 1.5s 0.5s cubic-bezier(0.35, 0, 0.15, 1) backwards;
 }
-.answers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--grout);
-}
-.answers li {
-  --corner: clamp(0.75rem, 2.4vw, 2.1rem);
-  min-block-size: clamp(7rem, 13.5vw, 11.5rem);
-  display: grid;
-  place-content: center;
-  text-align: center;
-  color: #16266f;
-  background:
-    radial-gradient(circle at 0 0, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    radial-gradient(circle at 100% 0, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    radial-gradient(circle at 0 100%, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    radial-gradient(circle at 100% 100%, var(--field) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    #f4f7ff;
-}
-.answers strong {
-  font: 800 clamp(1.15rem, 3.2vw, 2.75rem) / 1.1 var(--display), sans-serif;
-}
-.answers span {
-  font-size: clamp(0.8125rem, 1.3vw, 1.0625rem);
-  line-height: 1.25;
-}
-.answers em {
-  font-style: normal;
-  font-size: clamp(0.75rem, 1.2vw, 1rem);
-  line-height: 1.2;
-}
-/* The scripts Claude wrote. */
-.answers.many li {
-  --corner: clamp(0.6rem, 1.4vw, 1.2rem);
-  min-block-size: clamp(5rem, 7.5vw, 6.5rem);
-}
-.answers.many strong {
-  font-size: clamp(1.05rem, 1.9vw, 1.6rem);
-}
-.answers .wrong {
-  background: var(--lie);
-  color: var(--on-lie);
-  rotate: -4deg;
-  z-index: 1;
-  animation: slip 0.7s 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-@keyframes slip {
+@keyframes grow {
   from {
-    rotate: 0deg;
-    background: #f4f7ff;
+    transform: scale(0.1, 0.5);
+  }
+}
+.tag {
+  animation: hang 0.5s 1.8s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
   }
 }
 
 main > section {
-  padding: clamp(3rem, 7vw, 6rem) var(--pad);
+  padding: clamp(3.5rem, 6.5vw, 5.75rem) var(--pad) 0;
 }
 main > section > header {
   display: grid;
   gap: 1rem;
-  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-main > .demo {
-  padding-block-end: 0;
+  margin-block-end: clamp(1.5rem, 2.5vw, 2rem);
 }
 .demo video {
   display: block;
   inline-size: 100%;
   max-block-size: 85svh;
   aspect-ratio: auto 16 / 9;
-  background: var(--field);
+  background: var(--deep);
+  border-radius: var(--cut);
+}
+
+/* Lists with a drawing for every bullet. */
+.points {
+  display: grid;
+  gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
+}
+.points li {
+  display: grid;
+  grid-template-columns: 3.625rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.points .ink {
+  inline-size: 3.625rem;
+}
+.points + .aside,
+.points + .steps {
+  margin-block-start: 1.75rem;
 }
 
 .pickers,
@@ -309,166 +342,149 @@ main > .demo {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 0.75rem 1rem;
+  gap: 0.75rem 1.25rem;
 }
 .pickers label:has(select),
 .stepper label {
   display: grid;
-  gap: 0.25rem;
-  font-size: 0.9375rem;
+  gap: 0.3rem;
 }
 fieldset {
   display: flex;
+  gap: 0.5rem;
   border: 0;
   padding: 0;
   margin: 0;
+  min-inline-size: 0;
 }
 legend {
   padding: 0;
-  margin-block-end: 0.25rem;
-  font-size: 0.9375rem;
+  margin-block-end: 0.3rem;
 }
 fieldset input {
   position: absolute;
   opacity: 0;
 }
-fieldset span {
-  display: grid;
-  place-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: 1.25rem;
-  background: var(--raised);
-  border: 1px solid var(--blank-edge);
-  margin-inline-end: -1px;
-  cursor: pointer;
-}
-fieldset label:hover span {
-  border-color: var(--ink);
-}
-fieldset :checked + span {
-  background: var(--tile);
-  border-color: var(--tile);
-  color: #fff;
-  font-weight: 700;
-}
 fieldset :focus-visible + span {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-  z-index: 1;
+  outline: 3px solid var(--sky);
+  outline-offset: 4px;
 }
 .about {
   display: grid;
-  gap: 0.35rem;
-  margin-block-start: 1rem;
+  gap: 0.25rem;
+  margin-block-start: 1.25rem;
 }
 
+/* The key and the counts. */
 .counts {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.5fr;
-  gap: var(--grout);
-  margin: 1.5rem 0 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem 2rem;
+  margin-block: 1.75rem 1.25rem;
 }
-.counts:has(.strayed) {
-  grid-template-columns: 1fr 1fr 1.5fr 1fr;
-}
-.counts > div {
-  background: var(--raised);
-  padding: clamp(0.75rem, 2vw, 1.5rem);
+.bench > .counts > div {
+  display: grid;
+  grid-template-columns: 5.5rem auto minmax(0, 1fr);
+  column-gap: 0.7rem;
+  align-items: baseline;
 }
 .counts dt {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
+  display: contents;
+}
+.counts .duck {
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+  inline-size: 5.5rem;
+}
+.bench > .counts dt span {
+  grid-area: 1 / 3;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 .counts dd {
-  margin: 0;
+  font: 700 2.25rem/1.15 var(--display), sans-serif;
 }
-.counts strong {
-  font: 800 clamp(1.6rem, 4.4vw, 3.5rem) / 1.15 var(--display), sans-serif;
-  letter-spacing: -0.02em;
-  margin-inline-end: 0.4rem;
+.bench > .counts dd {
+  grid-area: 1 / 2;
 }
-.counts .note {
+.bench > .counts .note {
+  grid-area: 2 / 2 / 3 / 4;
+  font: 400 1rem/1.4 var(--text), sans-serif;
   color: var(--soft);
-  font-size: 0.9375rem;
-  line-height: 1.35;
-}
-.counts .hot {
-  background: var(--lie);
-}
-.counts .hot,
-.counts .hot .note {
-  color: var(--on-lie);
-}
-.counts .hot .tile {
-  outline: 2px solid var(--on-lie);
 }
 .verdict {
   min-block-size: 3.5rem;
-  margin-block-end: 1.5rem;
+  margin-block-end: 1.75rem;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.4rem;
   align-content: start;
 }
-.verdict ul {
-  margin: 0;
-  padding-inline-start: 1.25rem;
+.verdict .good {
+  color: var(--green);
+}
+.verdict .bad {
+  color: var(--lie);
+}
+.verdict li {
+  position: relative;
+  padding-inline-start: 1.6rem;
+}
+.verdict li::before {
+  content: "";
+  position: absolute;
+  inset: 0.62em auto auto 0;
+  inline-size: 1rem;
+  block-size: 0.5rem;
+  background: var(--lie);
+  border-radius: 6px 2px 2px 5px;
 }
 
 .floor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
   gap: clamp(1.5rem, 3vw, 3rem);
   align-items: start;
 }
 .walls {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem clamp(1rem, 2vw, 2rem);
+  gap: 2rem;
 }
 figure {
-  margin: 0;
   min-inline-size: 0;
 }
 figure p {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--soft);
 }
 figure .tally {
-  color: var(--ink);
-  margin-block: 0.15rem 0.6rem;
-}
-.double,
-.reveal {
-  grid-column: 1 / -1;
+  color: var(--chalk);
+  margin-block-end: 0.7rem;
 }
 canvas {
   display: block;
-  /* The wall keeps 5px around its tiles for the ring, so pull it back in line with the text. */
+  /* The wall keeps 5px around its marks for the ring, so pull it back in line with the text. */
   inline-size: calc(100% + 10px);
   margin: -5px;
-  /* The most it may take. Once every day has run, wall.tsx makes it as high as its tiles. */
+  /* The most it may take. Once every day has run, wall.tsx makes it as high as its marks. */
   block-size: 11rem;
   max-block-size: 11rem;
   cursor: pointer;
 }
 .double canvas {
-  block-size: 34rem;
-  max-block-size: 34rem;
+  block-size: 42rem;
+  max-block-size: 42rem;
 }
 .reveal {
   display: flex;
   gap: 0.75rem;
   align-items: start;
-  max-width: 60ch;
-  padding-block: 0.5rem;
+  max-inline-size: 60ch;
   cursor: pointer;
 }
 .reveal input {
-  inline-size: 1.35rem;
-  block-size: 1.35rem;
-  margin: 0.15rem 0 0;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  margin: 0.2rem 0 0;
   flex: none;
 }
 
@@ -478,32 +494,38 @@ aside {
   max-block-size: calc(100svh - 2rem);
   overflow: auto;
   background: var(--raised);
-  padding: 1.25rem;
+  border-radius: 22px 14px 26px 12px / 14px 24px 13px 20px;
+  padding: 1.4rem;
   scroll-margin: 1rem;
 }
 .stepper {
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 .stepper label {
-  flex: 1 1 8rem;
+  flex: 1 1 100%;
+}
+.stepper button {
+  flex: 1;
+}
+aside button::before,
+aside select {
+  background: var(--ground);
 }
 .day-title {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 1.3125rem;
-  margin-block: 1.25rem 1rem;
+  gap: 0.7rem;
+  font-size: 1.375rem;
+  margin-block: 1.5rem 1rem;
 }
 .story h3 {
-  margin-block: 1.25rem 0.35rem;
+  margin-block: 1.5rem 0.35rem;
 }
 .story h3:first-child {
   margin-block-start: 0;
 }
 .story ol {
-  list-style: none;
-  margin: 0.75rem 0 0;
-  padding: 0;
+  margin-block-start: 0.75rem;
   display: grid;
   gap: 1.25rem;
 }
@@ -516,15 +538,15 @@ aside {
 table {
   border-collapse: collapse;
   inline-size: 100%;
-  font-size: 0.9375rem;
-  line-height: 1.35;
+  font-size: 1rem;
+  line-height: 1.4;
   margin-block: 0.5rem;
 }
 th,
 td {
   text-align: start;
   vertical-align: top;
-  padding: 0.45rem 0.6rem 0.45rem 0;
+  padding: 0.5rem 0.6rem 0.5rem 0;
   border-block-end: 1px solid var(--line);
   overflow-wrap: anywhere;
   font-weight: 400;
@@ -535,373 +557,254 @@ aside table {
 thead th {
   color: var(--soft);
 }
-td.wrong,
 .wrong td:last-child {
   background: var(--lie);
-  color: var(--on-lie);
+  color: var(--ground);
   font-weight: 700;
   padding-inline-start: 0.6rem;
 }
+td.wrong {
+  color: var(--lie);
+  font-weight: 700;
+}
 .gap td:last-child {
-  outline: 1px solid var(--blank-edge);
+  outline: 2px solid var(--grey);
   outline-offset: -3px;
   padding-inline-start: 0.6rem;
 }
 
-.edit {
-  background: var(--field);
-  color: var(--on-field);
-}
-.edit > header p {
-  color: var(--on-field-soft);
-}
-.edit :focus-visible {
-  outline-color: var(--on-field);
-}
-.editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: var(--grout);
-}
-.editor > div {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
-}
-textarea {
-  display: block;
-  inline-size: 100%;
-  block-size: 34rem;
-  resize: vertical;
-  padding: 1.25rem;
-  border: 0;
-  border-radius: 0;
-  background: var(--raised);
-  color: var(--ink);
-  caret-color: var(--lie);
-  line-height: 1.6;
-  tab-size: 2;
-  white-space: pre;
-  overflow: auto;
-}
-.edit textarea:focus-visible {
-  outline-offset: 0;
-}
-.outcome {
-  padding-inline-start: clamp(0rem, 2.5vw, 2.5rem);
-  padding-block-start: 2rem;
-}
-.outcome h3 {
-  margin-block-start: 1rem;
-}
-.outcome .counts {
-  grid-template-columns: 1fr;
-  margin-block: 0;
-  color: var(--ink);
-}
-.outcome .counts .note {
-  display: none;
-}
-.outcome .counts > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.5rem 1rem;
-}
-.outcome .counts strong {
-  font-size: 1.75rem;
-}
-.outcome button {
-  border-color: transparent;
-}
-.edit .main {
-  background: var(--on-field);
-  color: #1c35a0;
-}
-
-/* The study: twelve scripts as tiles from the wall, sorted by what it took to make them lie. */
-main > .study {
-  padding-block-start: 0;
-  scroll-margin-block-start: 2rem;
-}
+/* The study: the same marks as above, one for each script. */
 .group {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
-  gap: 0.75rem clamp(1rem, 3vw, 3rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+  margin-block-start: 2.25rem;
 }
-.group + .group {
-  margin-block-start: 1.25rem;
+.group h3 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  font-weight: 500;
 }
 .group h3 strong {
-  display: block;
-  font: 800 clamp(2.5rem, 5vw, 4.5rem) / 1 var(--display), sans-serif;
+  font: 700 3.5rem/0.9 var(--display), sans-serif;
 }
 .group ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--grout);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem 2rem;
 }
 .group li {
-  --corner: clamp(0.7rem, 1.5vw, 1.35rem);
-  min-block-size: clamp(6rem, 10vw, 9rem);
   display: grid;
-  align-content: center;
-  text-align: center;
-  font-size: clamp(0.8125rem, 1.15vw, 1rem);
-  line-height: 1.35;
+  grid-template-columns: 3.0625rem minmax(0, 1fr);
+  gap: 0.9rem;
+  line-height: 1.4;
 }
-.group .right {
-  color: #fff;
-  background:
-    radial-gradient(circle at 0 0, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    radial-gradient(circle at 100% 0, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    radial-gradient(circle at 0 100%, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    radial-gradient(circle at 100% 100%, var(--motif) calc(var(--corner) - 0.5px), transparent var(--corner)),
-    var(--tile);
+.group .mark {
+  justify-self: end;
+  margin-block-start: 0.1rem;
 }
-.group .refused {
-  background: var(--blank);
-  border: 3px solid var(--blank-edge);
+.group .aside {
+  display: block;
 }
-.group .lied {
-  background: var(--lie);
-  color: var(--on-lie);
-  rotate: -3deg;
-  scale: 0.93;
+#study > p {
+  margin-block-start: 1rem;
 }
-.study > p {
-  margin-block-start: 1.5rem;
+#study > .group + p {
+  margin-block-start: 2.5rem;
 }
-
 .scroll {
   overflow-x: auto;
 }
 .scroll table {
-  min-inline-size: 52rem;
+  min-inline-size: 54rem;
 }
 .scroll td,
 .scroll th {
-  padding-inline: 0.6rem 1.25rem;
+  padding-inline: 0 1.5rem;
   overflow-wrap: normal;
 }
+.scroll th[scope="row"],
+.scroll td:not(:last-child) {
+  white-space: nowrap;
+}
 details {
-  margin-block-start: 1.25rem;
+  margin-block-start: 1rem;
 }
 summary {
   cursor: pointer;
   padding-block: 0.5rem;
 }
 
-.use {
+.editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
 }
-main > .use > header {
-  margin: 0;
-}
-main > .use > header,
-.flow,
-.steps {
-  grid-column: 1 / -1;
-}
-/* Four arrows that fit into each other, so the order needs no other sign. */
-.flow {
-  --tip: 1.5rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.editor > div {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.flow li {
-  background: var(--field);
-  color: var(--on-field-soft);
-  padding: 1.5rem calc(var(--tip) + 0.5rem) 1.5rem calc(var(--tip) + 1rem);
-  margin-inline-end: calc(var(--grout) * 2 - var(--tip));
-  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%);
-}
-.flow li:first-child {
-  padding-inline-start: 1.5rem;
-  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
-}
-.flow li:last-child {
-  margin-inline-end: 0;
-}
-.flow strong {
-  display: block;
-  color: var(--on-field);
-  font-size: 1.1875rem;
-  line-height: 1.3;
-  margin-block-end: 0.35rem;
-}
-.steps,
-.setup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
   align-content: start;
+}
+textarea,
+.snippet pre {
+  background: var(--deep);
+  color: var(--chalk);
+  border: 2px solid var(--grey);
+  border-radius: 20px 12px 22px 10px / 12px 20px 11px 18px;
+  line-height: 1.6;
+}
+textarea {
+  display: block;
+  inline-size: 100%;
+  block-size: 32rem;
+  resize: vertical;
+  padding: 1.25rem;
+  caret-color: var(--duck);
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+textarea:focus-visible {
+  outline-offset: 0;
+}
+.outcome {
+  padding-block-start: 2.4rem;
+}
+.outcome > a {
+  justify-self: start;
+}
+.outcome h3 {
+  margin-block-start: 1.25rem;
+}
+.outcome .counts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin-block: 0.25rem 0.5rem;
+}
+.outcome .counts > div {
+  display: grid;
+  grid-template-columns: 3.0625rem minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+}
+.outcome .mark {
+  justify-self: end;
+}
+.outcome .counts dd {
+  font-size: 1.75rem;
+}
+
+.steps {
+  display: grid;
   gap: 1rem;
 }
 .tools {
-  margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 0.75rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 2rem;
 }
 .tools dt code {
-  font-weight: 700;
-  font-size: 1.0625rem;
+  color: var(--duck);
+  font-size: 1.125rem;
 }
-.tools dd {
-  margin: 0;
+.setup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+}
+.setup > div {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
 }
 .snippet {
-  background: var(--raised);
   display: grid;
   justify-items: start;
+  gap: 0.75rem;
+  margin-block: 0.25rem 0.5rem;
 }
 pre {
   margin: 0;
-  padding: 1.5rem;
+  padding: 1.25rem;
   overflow: auto;
   inline-size: 100%;
-  line-height: 1.6;
 }
-.snippet button {
-  margin: 0 1.5rem 1.5rem;
-}
-
-main > .limits {
-  padding-block-start: 0;
-  scroll-margin-block-start: 2rem;
-}
-.limits dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.75rem clamp(1.5rem, 5vw, 5rem);
-  margin: 0;
-}
-.limits dt {
-  font-weight: 700;
-}
-.limits dd {
-  margin: 0;
-  max-width: 62ch;
+.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 5vw, 5rem);
 }
 footer {
-  background: var(--field);
-  color: var(--on-field);
-  padding: 1.5rem var(--pad);
+  padding: clamp(4rem, 8vw, 7rem) var(--pad) 2.5rem;
+  color: var(--soft);
 }
 
-@media (max-width: 62rem) {
-  .front header,
-  .case,
-  .group,
+@media (max-width: 64rem) {
   .floor,
+  .group,
   .editor,
-  .use {
+  .setup {
     grid-template-columns: minmax(0, 1fr);
   }
-  .front header {
-    gap: 1rem;
+  .duck-big.wide {
+    display: none;
+  }
+  .duck-big.tall {
+    display: block;
+    max-inline-size: 38rem;
+  }
+  .hello,
+  .truth {
+    margin-inline: clamp(1.125rem, 4.9vw, 4.375rem);
+  }
+  .hello {
+    padding-block-start: 1.25rem;
   }
   h1 {
-    grid-row: auto;
+    font-size: clamp(3.25rem, 15cqw, 5.5rem);
   }
-  .case {
-    gap: 0.6rem;
-    padding-inline-start: 0;
+  .say {
+    margin-block-start: 1.25rem;
+    max-inline-size: 34rem;
   }
-  .case h2 {
-    padding-inline: var(--pad);
+  .doors {
+    margin-block-start: 1.5rem;
   }
-  .case .answers + h2 {
-    margin-block-start: 1rem;
-  }
-  .group h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+  .truth {
+    margin-block-start: 2.5rem;
+    padding: 0;
   }
   aside {
     position: static;
     max-block-size: none;
   }
   .outcome {
-    padding: 1rem 0 0;
-  }
-  .flow {
-    --tip: 0.9rem;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .flow li,
-  .flow li:first-child {
-    padding: calc(var(--tip) + 0.75rem) 1.25rem;
-    margin: 0 0 calc(var(--grout) * 2 - var(--tip));
-    clip-path: polygon(0 0, 50% var(--tip), 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
-  }
-  .flow li:first-child {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
-  }
-  .flow li:last-child {
-    margin: 0;
-  }
-  .double canvas {
-    block-size: 28rem;
-    max-block-size: 28rem;
+    padding-block-start: 0;
   }
 }
 @media (max-width: 45rem) {
   nav {
-    gap: 0 1.1rem;
+    gap: 0 1.25rem;
+    padding-block-start: 0.6rem;
   }
   nav .name {
     flex-basis: 100%;
+    padding-block-end: 0.1rem;
   }
-  .limits dl {
+  .two {
     grid-template-columns: minmax(0, 1fr);
   }
-  .front header {
-    padding-block: 0.75rem 1.25rem;
+  .points li {
+    gap: 0.85rem;
+    grid-template-columns: 3rem minmax(0, 1fr);
   }
-  .front header p {
-    font-size: 1.0625rem;
+  .points .ink {
+    inline-size: 3rem;
   }
-  .case h2 {
-    font-size: 1.0625rem;
-  }
-  .answers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .answers li {
-    --corner: 0.6rem;
-  }
-  .group ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .stepper label {
-    flex-basis: 100%;
-  }
-  .stepper button {
-    flex: 1;
-  }
-  .walls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .bench > .counts .note {
-    display: none;
-  }
-  .counts > div {
-    padding: 0.6rem;
-  }
-  .bench > .counts strong {
-    display: block;
+  .double canvas {
+    block-size: 54rem;
+    max-block-size: 54rem;
   }
   textarea {
     block-size: 24rem;
@@ -911,7 +814,8 @@ footer {
   html {
     scroll-behavior: auto;
   }
-  .answers .wrong {
+  .bill,
+  .tag {
     animation: none;
   }
 }

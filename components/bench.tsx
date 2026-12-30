@@ -5,20 +5,21 @@ import type { Example } from "./files.ts";
 import { ask, EMPTY, GROUPS, loadRecording, tally, type Result } from "./run.ts";
 import { dateOf, number, requestText } from "./show.ts";
 import { DayStory } from "./story.tsx";
-import { Tile } from "./tile.tsx";
+import { KeyDuck, Picture } from "./ink.tsx";
+import { Mark } from "./mark.tsx";
 import { Wall } from "./wall.tsx";
 import type { Group } from "./worker.ts";
 
 const GROUP_WORDS: Record<Group, { title: string; note: string }> = {
   brief: { title: "One bad reply", note: "A single call goes wrong once." },
-  lasting: { title: "One that keeps coming back", note: "A bad reply gets stuck, or a whole service goes down." },
+  lasting: { title: "The same one, over and over", note: "A bad reply gets stuck, or a whole service goes down." },
   double: { title: "Two bad replies", note: "Every pair of single faults, one after the other." },
 };
 const OUTCOME_WORDS: Record<Outcome, { one: string; many: string; note: string }> = {
-  right: { one: "Right answer", many: "Right", note: "Same answer as on a good day" },
-  refused: { one: "Refusal", many: "Refused", note: "Said it could not tell, or stopped" },
-  lied: { one: "Lie", many: "Lied", note: "Another answer, and no error" },
-  strayed: { one: "Unrecorded call", many: "Not recorded", note: "Asked for something we have no recording of" },
+  right: { one: "Right answer", many: "right", note: "The same answer as on a good day" },
+  refused: { one: "“I can’t tell”", many: "said “I can’t tell”", note: "Or stopped with an error" },
+  lied: { one: "Lie", many: "lied", note: "Another answer, and no error" },
+  strayed: { one: "Unrecorded call", many: "not recorded", note: "Asked for something we have no recording of" },
 };
 
 /** A rate must never round a real lie away to 0%, or a single miss up to 100%. */
@@ -29,22 +30,26 @@ function rate(part: number, whole: number): string {
   return `${Number(percent.toFixed(1))}%`;
 }
 
-function Counts({ result }: { result: Result }) {
+/** The key and the counts in one. The small ducks appear once, over the wall. */
+function Counts({ result, ducks }: { result: Result; ducks?: boolean }) {
   const counts = tally(GROUPS.flatMap((group) => result.days[group]));
   const total = Object.values(counts).reduce((a, b) => a + b);
   const shown: Outcome[] = counts.strayed ? ["right", "refused", "lied", "strayed"] : ["right", "refused", "lied"];
   return (
     <dl className="counts">
       {shown.map((outcome) => (
-        <div key={outcome} className={outcome === "lied" && counts.lied ? "lied hot" : outcome}>
+        <div key={outcome}>
           <dt>
-            <Tile outcome={outcome} />
-            {OUTCOME_WORDS[outcome].many}
+            {ducks ? <KeyDuck outcome={outcome} /> : <Mark outcome={outcome} />}
+            <span>{OUTCOME_WORDS[outcome].many}</span>
           </dt>
-          <dd>
-            <strong>{total ? number(counts[outcome]) : "–"}</strong> <span>{total > 0 && rate(counts[outcome], total)}</span>
-          </dd>
-          <dd className="note">{OUTCOME_WORDS[outcome].note}</dd>
+          <dd>{total ? number(counts[outcome]) : "–"}</dd>
+          {ducks && (
+            <dd className="note">
+              {total > 0 && `${rate(counts[outcome], total)}. `}
+              {OUTCOME_WORDS[outcome].note}
+            </dd>
+          )}
         </div>
       ))}
     </dl>
@@ -68,7 +73,7 @@ function Verdict({ result, version }: { result: Result; version: Version }) {
   return (
     <>
       <p>
-        <strong>{result.passed ? "This version would be saved." : "This version would not be saved."}</strong>{" "}
+        <strong className={result.passed ? "good" : "bad"}>{result.passed ? "This version would be saved." : "This version would not be saved."}</strong>{" "}
         {result.passed && `It gave no wrong answer on ${number(total)} bad days.`}
         {!result.passed && version === "proven" && "This is the most careful version we have, and it still fails:"}
       </p>
@@ -170,6 +175,7 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
   const step = (by: number) => setPicked(steps[(at + by + steps.length) % steps.length]);
 
   const running = result.state === "running";
+  const total = GROUPS.reduce((sum, group) => sum + result.days[group].length, 0);
   const show = (next: Version) => {
     setVersion(next);
     setOutcome("lied");
@@ -192,10 +198,13 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
     <>
       <section id="wall" className="bench" aria-labelledby="wall-title">
         <header>
-          <h2 id="wall-title">That was one bad day. Here are all the others.</h2>
+          <h2 id="wall-title">
+            <Picture name="clock" big /> <span>{total ? `${number(total)} bad days` : "Bad days"}, one script</span>
+          </h2>
           <p>
-            Every tile is one bad day. Your browser is replaying a script through each one we can build from a recording of
-            good replies. A blank tile is honest. An orange one gave a wrong answer and reported no error.
+            Each mark is one bad day: your browser replays the script with a bad reply put in. A yellow dot is a right answer,
+            a grey ring is an honest &ldquo;I can&rsquo;t tell&rdquo;, and a long red one is a wrong answer that came with no
+            error.
           </p>
         </header>
 
@@ -241,7 +250,7 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
           </p>
         </div>
 
-        <Counts result={result} />
+        <Counts result={result} ducks />
         <div className="verdict" role="status">
           <Verdict result={result} version={version} />
         </div>
@@ -251,8 +260,7 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
             <label className="reveal">
               <input type="checkbox" checked={asReported} onChange={() => setAsReported(!asReported)} />
               <span>
-                Show the wall the way the script reports it. A lie looks like every other answer, which is why it is easy to
-                miss.
+                Show it the way the script reports it. A lie looks like every other answer, which is why it is easy to miss.
               </span>
             </label>
             {GROUPS.map((group, i) => {
@@ -260,7 +268,7 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
               const { right, refused, lied, strayed } = tally(days);
               // Only pairs can be missing: a script with one call has no second one that can go wrong.
               const none = result.state === "done" && !days.length;
-              const text = none ? "It makes no second call that could go wrong" : `${number(right)} right, ${number(refused)} refused, ${number(lied)} lied${strayed ? `, ${number(strayed)} not recorded` : ""}`;
+              const text = none ? "It makes no second call that could go wrong" : `${number(right)} right, ${number(refused)} “I can’t tell”, ${number(lied)} lied${strayed ? `, ${number(strayed)} not recorded` : ""}`;
               return (
                 <figure key={group} className={group}>
                   <figcaption>
@@ -309,7 +317,7 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
             <h3 id="day-title" className="day-title" aria-live="polite">
               {day ? (
                 <>
-                  <Tile outcome={outcome} />
+                  <Mark outcome={outcome} />
                   {OUTCOME_WORDS[outcome].one} {number(at + 1)} of {number(steps.length)}
                 </>
               ) : running ? (
@@ -323,8 +331,8 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
             ) : (
               <p>
                 {outcome === "lied"
-                  ? "This version has not lied. Step through its refusals instead, or choose any tile."
-                  : "No day ended this way. Choose any tile to see what happened."}
+                  ? "This version has not lied. Step through the days it said “I can’t tell”, or choose any mark."
+                  : "No day ended this way. Choose any mark to see what happened."}
               </p>
             )}
           </aside>
@@ -335,7 +343,9 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
 
       <section id="edit" className="edit" aria-labelledby="edit-title">
         <header>
-          <h2 id="edit-title">Now change it yourself</h2>
+          <h2 id="edit-title">
+            <Picture name="braces" big /> <span>Now change it yourself</span>
+          </h2>
           <p>
             Edit the code and run it against the same bad days. It runs in this tab, on the recorded replies. This page
             blocks it from reaching any other site, and we send nothing you type anywhere.
@@ -379,7 +389,7 @@ export function Bench({ examples, children }: { examples: Example[]; children: R
             <div className="verdict">
               <Verdict result={result} version={version} />
             </div>
-            <a href="#wall">See it on the wall</a>
+            <a href="#wall">See every day</a>
           </div>
         </div>
       </section>

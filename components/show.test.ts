@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerRows, liars, opening, replyRows, requestText, share, shareOf, studyGroups, tileSize } from "./show.ts";
+import { agentSession, answerRows, cellSize, liars, opening, placeMarks, replyRows, requestText, share, shareOf, studyGroups } from "./show.ts";
 
 test("a dropped field shows as gone, and answers put what differs first", () => {
   assert.deepEqual(replyRows({ id: "a", vulns: [1] }, { id: "a" }), [
@@ -22,11 +22,30 @@ test("the path is filled in", () => {
   assert.equal(requestText({ route_id: "nws:get:/p/{lat},{lon}", path_params }), "nws:get:/p/41.85,0");
 });
 
-test("every tile fits in its box", () => {
-  for (const n of [1, 52, 855, 9018, 20000]) {
-    const size = tileSize(n, 800, 540);
-    assert.ok(Math.floor(800 / size) * Math.floor(540 / size) >= n);
+test("every mark fits in its box, and none overlap", () => {
+  for (const n of [1, 52, 855, 9018]) {
+    const long = Array.from({ length: n }, (_, i) => i % 3 === 0);
+    const size = cellSize(n + long.filter(Boolean).length, 800, 540);
+    const columns = Math.floor(800 / size);
+    const places = placeMarks(long, columns);
+    assert.ok((places.at(-1)!.row + 1) * size <= 540);
+    const taken = places.flatMap(({ column, row }, i) => (long[i] ? [`${column} ${row}`, `${column + 1} ${row}`] : [`${column} ${row}`]));
+    assert.equal(new Set(taken).size, taken.length);
+    assert.ok(places.every(({ column }, i) => column + (long[i] ? 2 : 1) <= columns));
   }
+});
+
+test("the agent's log must show a failed try, a pass and a live run", () => {
+  const call = (tool: string, out: string, input = {}) => JSON.stringify({ tool, args: { input }, out });
+  const failed = call("prove", "x: NOT PASSED\ngot an empty reply, {}\n- It answered: null\n- It should have answered: 1283, or");
+  const passed = call("prove", "x: PASSED\n- One bad reply: 10 days. right\n- Two bad replies: 75 days. right");
+  const live = call("run", "x answered: 5325\n", { amount: 5000, currency: "EUR" });
+  assert.deepEqual(agentSession([failed, passed, live].join("\n")), {
+    ...{ gave: "null", shouldBe: 1283, days: 85, answer: 5325 },
+    input: { amount: 5000, currency: "EUR" },
+  });
+  assert.throws(() => agentSession([passed, passed, live].join("\n")));
+  assert.throws(() => agentSession([failed, passed].join("\n")));
 });
 
 test("each studied script is counted once, by the least that makes it lie", () => {
@@ -35,9 +54,12 @@ test("each studied script is counted once, by the least that makes it lie", () =
     ...{ file, writer: "a", task: "b", calls: 1, passed, reasons: [] },
     ...{ brief: days(brief), lasting: days(lasting), double: days(double) },
   });
-  const scripts = [script("saved", 0, 0, 0, true), script("two", 0, 0, 1), script("one", 1, 1, 1), script("shy", 0, 0, 0), script("stuck", 0, 1, 1)];
+  const shy = { ...script("shy", 0, 0, 0), brief: { right: 9, refused: 10, lied: 0, strayed: 0 } };
+  const scripts = [script("saved", 0, 0, 0, true), script("two", 0, 0, 1), script("one", 1, 1, 1), shy, script("stuck", 0, 1, 1)];
   const groups = studyGroups(scripts);
   assert.deepEqual(groups.map((group) => group.scripts.map(({ file }) => file)), [["one"], ["stuck"], ["two"], ["shy"], ["saved"]]);
+  assert.match(groups[3].words, /unknown more than half the time/);
+  assert.doesNotMatch(studyGroups([script("other", 0, 0, 0)])[0].words, /half/);
   assert.equal(studyGroups(scripts.slice(0, 1)).length, 1);
   assert.equal(liars(scripts), 3);
 });

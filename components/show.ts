@@ -74,11 +74,27 @@ export function requestText({ route_id, path_params = {}, query, body }: Request
   return `${filled}${rest ? ` ${trim(JSON.stringify(rest), 110)}` : ""}`;
 }
 
-/** The biggest square tile that lets `n` of them fit in a box. */
-export function tileSize(n: number, width: number, height: number, max = 40): number {
+/** The room one mark gets. A lie is a long bar and takes two cells, so a row may end with one cell left over. */
+export function cellSize(cells: number, width: number, height: number, max = 27): number {
   let size = max;
-  while (size > 2 && Math.floor(width / size) * Math.floor(height / size) < n) size--;
+  while (size > 2 && (Math.floor(width / size) - 1) * Math.floor(height / size) < cells) size--;
   return size;
+}
+
+/** Sets marks in rows like words in a line. A long one that does not fit any more starts the next row. */
+export function placeMarks(long: boolean[], columns: number): { column: number; row: number }[] {
+  let column = 0;
+  let row = 0;
+  return long.map((isLong) => {
+    const cells = isLong ? 2 : 1;
+    if (column + cells > columns) {
+      column = 0;
+      row++;
+    }
+    const place = { column, row };
+    column += cells;
+    return place;
+  });
 }
 
 type Script = Study["scripts"][number];
@@ -95,6 +111,12 @@ const STUDY_GROUPS: { look: "lied" | "refused" | "right"; words: string; fits: (
   { look: "lied", words: "gave a wrong answer after a single bad reply", fits: (s) => s.brief.lied > 0, days: (s) => s.brief },
   { look: "lied", words: "gave a wrong answer when a bad reply kept coming back", fits: (s) => s.lasting.lied > 0, days: (s) => s.lasting },
   { look: "lied", words: "gave a wrong answer, but only after two bad replies", fits: (s) => s.double.lied > 0, days: (s) => s.double },
+  {
+    look: "refused",
+    words: "never gave a wrong answer, but one bad reply left part of the answer unknown more than half the time, which misses our limit",
+    fits: (s) => !s.passed && s.brief.refused * 2 > total(s.brief),
+    days: (s) => s.brief,
+  },
   { look: "refused", words: "never gave a wrong answer, but would not be saved", fits: (s) => !s.passed, days: everyDay },
   { look: "right", words: "would be saved", fits: () => true, days: everyDay },
 ];
@@ -136,4 +158,27 @@ export function opening({ checkedAt, package: spec, advisories, advisoriesSource
     claudeRight: claude.filter((one) => one.word === "BLOCK").length,
     proven: wordOf(proven.answer),
   };
+}
+
+export interface Session {
+  /** What the first version answered on its smallest bad day, and what was right. */
+  gave: string;
+  shouldBe: number;
+  /** How many bad days the second version passed. */
+  days: number;
+  input: { amount: number; currency: string };
+  answer: number;
+}
+
+/** Reads the agent's log. The page tells it as a story, so a log that says something else must fail the build. */
+export function agentSession(log: string): Session {
+  const calls: { tool: string; args: { input: Session["input"] }; out: string }[] = log.trim().split("\n").map((line) => JSON.parse(line));
+  const [first, second, ...more] = calls.filter(({ tool }) => tool === "prove");
+  const live = calls.at(-1);
+  const failed = /NOT PASSED[^]*got an empty reply[^]*It answered: (\S+)[^]*It should have answered: (\d+)/.exec(first?.out ?? "");
+  const answer = /answered: (\d+)/.exec(live?.out ?? "");
+  if (!failed || !/: PASSED/.test(second?.out ?? "") || more.length || live?.tool !== "run" || !answer)
+    throw new Error("study/invoice-session.jsonl does not show a failed try, a pass and a live run any more");
+  const days = [...second.out.matchAll(/: (\d+) days\./g)].reduce((sum, [, n]) => sum + Number(n), 0);
+  return { gave: failed[1], shouldBe: Number(failed[2]), days, input: live.args.input, answer: Number(answer[1]) };
 }

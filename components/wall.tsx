@@ -1,16 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Day, Outcome } from "../lib/days.ts";
-import { tileSize } from "./show.ts";
-import { TILES } from "./tile.tsx";
+import { MARKS } from "./mark.tsx";
+import { cellSize, placeMarks } from "./show.ts";
 
-/** Room for the ring around a chosen tile at the edge. */
+/** Room for the ring around a chosen mark at the edge. */
 const EDGE = 5;
+/** Of a cell's 27 units, a mark takes 22 and leaves 5 free. */
+const FILLED = 22 / 27;
+const RING = "#f3efe6";
 
 interface Props {
   label: string;
   days: Day[];
-  /** While this group runs, the wall leaves room to grow, so tiles move only when the count doubles. After that it closes up. */
+  /** While this group runs, the wall leaves room to grow, so marks move only when the count doubles. After that it closes up. */
   running: boolean;
   chosen: number;
   /** Draws lies as right answers, which is how the script reports them. */
@@ -18,30 +21,26 @@ interface Props {
   onChoose: (index: number) => void;
 }
 
-/** One group of days as tiles on a canvas. The counts and the stepper beside it say the same in text. */
+/** One group of days as marks on a canvas. The counts and the stepper beside it say the same in text. */
 export function Wall({ label, days, running, chosen, asReported, onChoose }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
-  const [theme, setTheme] = useState(0);
 
   useEffect(() => {
     const watch = new ResizeObserver(([{ target, contentRect: { width } }]) =>
       setBox({ width, height: parseFloat(getComputedStyle(target).maxBlockSize) }),
     );
     watch.observe(canvas.current!);
-    const dark = matchMedia("(prefers-color-scheme: dark)");
-    const change = () => setTheme((n) => n + 1);
-    dark.addEventListener("change", change);
-    return () => {
-      watch.disconnect();
-      dark.removeEventListener("change", change);
-    };
+    return () => watch.disconnect();
   }, []);
 
-  const room = running ? Math.max(64, 2 ** Math.ceil(Math.log2(days.length + 1))) : days.length;
-  const size = tileSize(room, box.width - EDGE * 2, box.height - EDGE * 2);
-  const columns = Math.max(1, Math.floor((box.width - EDGE * 2) / size));
-  const height = running ? box.height : Math.ceil(days.length / columns) * size + EDGE * 2;
+  const long = useMemo(() => days.map(({ outcome }) => outcome === "lied" && !asReported), [days, asReported]);
+  const cells = days.length + long.filter(Boolean).length;
+  const room = running ? Math.max(64, 2 ** Math.ceil(Math.log2(cells + 1))) : cells;
+  const size = cellSize(room, box.width - EDGE * 2, box.height - EDGE * 2);
+  const columns = Math.max(2, Math.floor((box.width - EDGE * 2) / size));
+  const places = useMemo(() => placeMarks(long, columns), [long, columns]);
+  const height = running ? box.height : (places.length ? places.at(-1)!.row + 1 : 0) * size + EDGE * 2;
 
   useEffect(() => {
     const at = canvas.current!;
@@ -50,37 +49,49 @@ export function Wall({ label, days, running, chosen, asReported, onChoose }: Pro
     const scale = devicePixelRatio || 1;
     at.width = box.width * scale;
     at.height = height * scale;
-    const style = getComputedStyle(at);
-    const grout = size > 5 ? 1 : 0;
-    const drawn = size - grout;
+    const unit = (size * FILLED) / 22;
 
-    // Each kind of tile is drawn once and then stamped, so thousands stay cheap.
-    const stamps = {} as Record<Outcome, HTMLCanvasElement>;
-    for (const outcome of Object.keys(TILES) as Outcome[]) {
-      const stamp = (stamps[outcome] = document.createElement("canvas"));
-      stamp.width = stamp.height = Math.max(1, Math.round(drawn * scale));
-      const ink = stamp.getContext("2d")!;
-      ink.scale(stamp.width / 100, stamp.width / 100);
-      for (const [color, path] of TILES[outcome]) {
-        ink.fillStyle = style.getPropertyValue(color);
-        ink.fill(new Path2D(path));
-      }
+    // Each kind of mark is drawn once per hand and then stamped, so thousands stay cheap.
+    const stamps = {} as Record<Outcome, HTMLCanvasElement[]>;
+    for (const outcome of Object.keys(MARKS) as Outcome[]) {
+      const { color, width, line, paths } = MARKS[outcome];
+      stamps[outcome] = paths.map((path) => {
+        const stamp = document.createElement("canvas");
+        stamp.width = Math.max(1, Math.round(width * unit * scale));
+        stamp.height = Math.max(1, Math.round(22 * unit * scale));
+        const ink = stamp.getContext("2d")!;
+        ink.scale(stamp.width / width, stamp.height / 22);
+        if (line) {
+          // A ring must stay a ring when it is small, so its line never gets thinner than this.
+          ink.lineWidth = Math.max(line, 1.2 / unit);
+          ink.lineCap = "round";
+          ink.strokeStyle = color;
+          ink.stroke(new Path2D(path));
+        } else {
+          ink.fillStyle = color;
+          ink.fill(new Path2D(path));
+        }
+        return stamp;
+      });
     }
     context.scale(scale, scale);
-    const place = (i: number) => [EDGE + (i % columns) * size, EDGE + Math.floor(i / columns) * size] as const;
     days.forEach(({ outcome }, i) => {
-      const [x, y] = place(i);
-      context.drawImage(stamps[asReported && outcome === "lied" ? "right" : outcome], x, y, drawn, drawn);
+      const hands = stamps[asReported && outcome === "lied" ? "right" : outcome];
+      const stamp = hands[(i * 7 + (i >> 2)) % hands.length];
+      const { column, row } = places[i];
+      context.drawImage(stamp, EDGE + column * size, EDGE + row * size, stamp.width / scale, stamp.height / scale);
     });
-    if (chosen >= 0 && chosen < days.length) {
-      const [x, y] = place(chosen);
-      for (const [color, out, width] of [["--ink", 2.5, 5], ["--ground", 1, 1.5]] as const) {
-        context.strokeStyle = style.getPropertyValue(color);
-        context.lineWidth = width;
-        context.strokeRect(x - out, y - out, drawn + out * 2, drawn + out * 2);
-      }
+    if (chosen >= 0 && chosen < places.length) {
+      const { column, row } = places[chosen];
+      const width = MARKS[long[chosen] ? "lied" : "right"].width * unit;
+      const tall = 22 * unit;
+      context.strokeStyle = RING;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.roundRect(EDGE + column * size - 3, EDGE + row * size - 3, width + 6, tall + 6, tall / 2 + 3);
+      context.stroke();
     }
-  }, [days, box, height, size, columns, chosen, asReported, theme]);
+  }, [days, box, height, size, places, long, chosen, asReported]);
 
   return (
     <canvas
@@ -90,8 +101,9 @@ export function Wall({ label, days, running, chosen, asReported, onChoose }: Pro
       style={running ? undefined : { blockSize: height }}
       onClick={({ nativeEvent: { offsetX, offsetY } }) => {
         const column = Math.floor((offsetX - EDGE) / size);
-        const index = Math.floor((offsetY - EDGE) / size) * columns + column;
-        if (column >= 0 && column < columns && index in days) onChoose(index);
+        const row = Math.floor((offsetY - EDGE) / size);
+        const index = places.findIndex((at, i) => at.row === row && column >= at.column && column <= at.column + Number(long[i]));
+        if (index >= 0) onChoose(index);
       }}
     />
   );

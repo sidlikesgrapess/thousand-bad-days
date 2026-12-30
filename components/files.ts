@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { plain } from "./show.ts";
+import { agentSession, plain } from "./show.ts";
 import type { Recording } from "./worker.ts";
 
 /** Everything here runs at build time only. */
@@ -86,6 +86,7 @@ export function readExample(id: string): Example {
 }
 
 export const readLive = (): Live => json(LIVE);
+export const readSession = () => agentSession(readFileSync("study/invoice-session.jsonl", "utf8"));
 export const readStudy = (): Study => json(STUDY);
 /** The demo video and its first picture, when somebody has put them in public/. */
 export const demoFile = (name: string) => (existsSync(`public/${name}`) ? `${process.env.BASE_PATH}/${name}` : undefined);
