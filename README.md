@@ -163,4 +163,4 @@ Recording, breaking replies and comparing with a clean run is not a new idea. [s
 
 The `invoice` example uses [rates by Exchange Rate API](https://www.exchangerate-api.com) and [Frankfurter](https://frankfurter.dev). The fonts are Bricolage Grotesque and Atkinson Hyperlegible, under the SIL Open Font License.
 
-Written with Claude Code.
+The film's duck sounds are recordings from freesound.org, all CC0: [a single quack](https://freesound.org/s/418509/) by Mikes-MultiMedia, cut from [ducks1.wav](https://freesound.org/s/244329/) by squashy555, [two ducks](https://freesound.org/s/719115/) by OwennewO, and [a duck in Sweden](https://freesound.org/s/188376/) by calodas. Written with Claude Code.

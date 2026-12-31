@@ -281,13 +281,29 @@ h1 span {
 .truth p {
   max-inline-size: 40rem;
 }
-.bill {
-  transform-origin: 356px 360px;
+/* The bill grows from a short one with the same points, so it keeps its shape all the way. */
+.bill path {
   animation: grow 1.5s 0.5s cubic-bezier(0.35, 0, 0.15, 1) backwards;
+}
+.bill path:nth-child(2) {
+  animation-name: grow-mouth;
+}
+.bill path:nth-child(3) {
+  animation-name: grow-tip;
 }
 @keyframes grow {
   from {
-    transform: scale(0.1, 0.5);
+    d: path("M366 330C392 336 420 348 446 360C458 366 456 380 444 383C412 392 380 394 350 388C346 366 352 346 366 330Z");
+  }
+}
+@keyframes grow-mouth {
+  from {
+    d: path("M362 362C384 366 410 370 436 371");
+  }
+}
+@keyframes grow-tip {
+  from {
+    d: path("M438 356C441 357 443 358 446 360C458 366 456 380 444 383L436 385Z");
   }
 }
 .tag {
@@ -814,7 +830,7 @@ footer {
   html {
     scroll-behavior: auto;
   }
-  .bill,
+  .bill path,
   .tag {
     animation: none;
   }
