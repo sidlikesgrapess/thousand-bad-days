@@ -1,0 +1,854 @@
+{
+  "startedAt": "2026-12-31T06:29:38.645Z",
+  "model": "claude-sonnet-5-6",
+  "results": [
+    {
+      "task": "vendor",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 2,
+      "seconds": 7.2,
+      "tokensWritten": 712,
+      "tokensRead": 10869,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 5,
+      "seconds": 34.2,
+      "tokensWritten": 2074,
+      "tokensRead": 83205,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 7,
+      "seconds": 29.4,
+      "tokensWritten": 2922,
+      "tokensRead": 54400,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 8,
+      "seconds": 41,
+      "tokensWritten": 2667,
+      "tokensRead": 54629,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute",
+        "execute",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 2,
+      "seconds": 10.1,
+      "tokensWritten": 524,
+      "tokensRead": 10747,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "cold",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 4,
+      "seconds": 7.3,
+      "tokensWritten": 439,
+      "tokensRead": 25393,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "saved",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 2,
+      "seconds": 6.1,
+      "tokensWritten": 265,
+      "tokensRead": 10500,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 6,
+      "seconds": 53,
+      "tokensWritten": 2618,
+      "tokensRead": 46944,
+      "calls": [
+        "run",
+        "execute",
+        "execute",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 4,
+      "seconds": 21.8,
+      "tokensWritten": 1595,
+      "tokensRead": 32530,
+      "calls": [
+        "run",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 5,
+      "seconds": 26.6,
+      "tokensWritten": 1933,
+      "tokensRead": 101284,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 2,
+      "seconds": 9,
+      "tokensWritten": 467,
+      "tokensRead": 10747,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "cold",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 4,
+      "seconds": 7.1,
+      "tokensWritten": 423,
+      "tokensRead": 25391,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 6,
+      "seconds": 21.4,
+      "tokensWritten": 2095,
+      "tokensRead": 45429,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute",
+        "search"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "saved",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 2,
+      "seconds": 4.6,
+      "tokensWritten": 238,
+      "tokensRead": 10500,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 14,
+      "seconds": 62.5,
+      "tokensWritten": 5218,
+      "tokensRead": 179419,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute",
+        "execute",
+        "execute",
+        "search",
+        "search",
+        "execute",
+        "execute",
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "saved",
+      "outcome": "wrong",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "BLOCK",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 9,
+      "seconds": 64.4,
+      "tokensWritten": 3915,
+      "tokensRead": 88853,
+      "calls": [
+        "run",
+        "execute",
+        "execute",
+        "search",
+        "execute",
+        "execute",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 2,
+      "seconds": 6.9,
+      "tokensWritten": 688,
+      "tokensRead": 10869,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 5,
+      "seconds": 22.8,
+      "tokensWritten": 2083,
+      "tokensRead": 42259,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 2,
+      "seconds": 8.3,
+      "tokensWritten": 473,
+      "tokensRead": 10747,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 4,
+      "seconds": 11.6,
+      "tokensWritten": 1100,
+      "tokensRead": 25722,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 5,
+      "seconds": 25.6,
+      "tokensWritten": 1860,
+      "tokensRead": 115843,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "saved",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 2,
+      "seconds": 5.6,
+      "tokensWritten": 282,
+      "tokensRead": 10500,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "cold",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 4,
+      "seconds": 8.2,
+      "tokensWritten": 473,
+      "tokensRead": 37415,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "saved",
+      "outcome": "unsure",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "unknown",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 8,
+      "seconds": 51.4,
+      "tokensWritten": 3240,
+      "tokensRead": 74330,
+      "calls": [
+        "run",
+        "execute",
+        "execute",
+        "execute",
+        "execute",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 5,
+      "seconds": 20.3,
+      "tokensWritten": 1812,
+      "tokensRead": 38361,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 2,
+      "seconds": 6.6,
+      "tokensWritten": 693,
+      "tokensRead": 10865,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 5,
+      "seconds": 19.7,
+      "tokensWritten": 1979,
+      "tokensRead": 104427,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 4,
+      "seconds": 12,
+      "tokensWritten": 1214,
+      "tokensRead": 25995,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "cold",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 4,
+      "seconds": 7.4,
+      "tokensWritten": 393,
+      "tokensRead": 25297,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 2,
+      "seconds": 8.6,
+      "tokensWritten": 527,
+      "tokensRead": 10747,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 6,
+      "seconds": 35.4,
+      "tokensWritten": 1928,
+      "tokensRead": 41534,
+      "calls": [
+        "run",
+        "execute",
+        "search",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "saved",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 2,
+      "seconds": 5.5,
+      "tokensWritten": 261,
+      "tokensRead": 10496,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 2,
+      "seconds": 7.4,
+      "tokensWritten": 745,
+      "tokensRead": 10865,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 6,
+      "seconds": 28.4,
+      "tokensWritten": 2458,
+      "tokensRead": 54787,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "vendor",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Wipro Limited": "APPROVE",
+        "Thomas Cook Group PLC": "REJECT",
+        "Siemens Aktiengesellschaft": "APPROVE",
+        "Credit Suisse AG": "REJECT",
+        "Asian Paints Limited": "APPROVE",
+        "Debenhams PLC": "REJECT"
+      },
+      "turns": 4,
+      "seconds": 24.7,
+      "tokensWritten": 1889,
+      "tokensRead": 70408,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "cold",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 7,
+      "seconds": 21.3,
+      "tokensWritten": 2154,
+      "tokensRead": 45610,
+      "calls": [
+        "search",
+        "search",
+        "execute",
+        "search",
+        "execute",
+        "search"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "cold",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 4,
+      "seconds": 6.7,
+      "tokensWritten": 404,
+      "tokensRead": 25699,
+      "calls": [
+        "search",
+        "search",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "event",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "Miami": "GO",
+        "San Diego": "CANCEL",
+        "New Orleans": "GO",
+        "Phoenix": "CANCEL"
+      },
+      "turns": 2,
+      "seconds": 9,
+      "tokensWritten": 399,
+      "tokensRead": 10747,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "python-packages",
+      "side": "saved",
+      "outcome": "right",
+      "answer": {
+        "pyyaml==5.3": "BLOCK",
+        "tensorflow==2.6.0": "BLOCK",
+        "attrs==23.2.0": "ok",
+        "click==8.1.7": "ok",
+        "sqlparse==0.4.4": "BLOCK",
+        "packaging==24.0": "ok"
+      },
+      "turns": 7,
+      "seconds": 40.8,
+      "tokensWritten": 3479,
+      "tokensRead": 50633,
+      "calls": [
+        "run",
+        "execute",
+        "search",
+        "execute",
+        "execute",
+        "execute"
+      ],
+      "model": "claude-sonnet-5-6"
+    },
+    {
+      "task": "invoice",
+      "side": "saved",
+      "outcome": "right",
+      "answer": 10706,
+      "turns": 2,
+      "seconds": 6.4,
+      "tokensWritten": 232,
+      "tokensRead": 10496,
+      "calls": [
+        "run"
+      ],
+      "model": "claude-sonnet-5-6"
+    }
+  ]
+}

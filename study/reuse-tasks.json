@@ -1,0 +1,31 @@
+[
+  {
+    "workflow": "python-packages",
+    "job": "Our release job must stop bad releases. For each of these Python packages, answer \"BLOCK\" if that version has any known security vulnerability, or \"ok\" if it has none.",
+    "input": ["pyyaml==5.3", "tensorflow==2.6.0", "attrs==23.2.0", "click==8.1.7", "sqlparse==0.4.4", "packaging==24.0"],
+    "shape": "an object that maps each package, written as above, to its answer",
+    "expect": { "pyyaml==5.3": "BLOCK", "tensorflow==2.6.0": "BLOCK", "attrs==23.2.0": "ok", "click==8.1.7": "ok", "sqlparse==0.4.4": "BLOCK", "packaging==24.0": "ok" }
+  },
+  {
+    "workflow": "vendor",
+    "job": "We are about to pay these companies. For each legal name, answer \"APPROVE\" if it is an active registered company with a current (issued) registration, or \"REJECT\" if it is not.",
+    "input": ["Wipro Limited", "Thomas Cook Group PLC", "Siemens Aktiengesellschaft", "Credit Suisse AG", "Asian Paints Limited", "Debenhams PLC"],
+    "shape": "an object that maps each name, written as above, to its answer",
+    "expect": { "Wipro Limited": "APPROVE", "Thomas Cook Group PLC": "REJECT", "Siemens Aktiengesellschaft": "APPROVE", "Credit Suisse AG": "REJECT", "Asian Paints Limited": "APPROVE", "Debenhams PLC": "REJECT" }
+  },
+  {
+    "workflow": "event",
+    "job": "We plan an outdoor event in each of these US cities on this date (local time). For each city, answer \"CANCEL\" if the chance of rain is 50% or more or the wind reaches 40 km/h or more, or \"GO\" if neither.",
+    "input": { "date": "2027-01-02", "cities": ["Miami", "San Diego", "New Orleans", "Phoenix"] },
+    "shape": "an object that maps each city to its answer",
+    "expect": { "Miami": "GO", "San Diego": "CANCEL", "New Orleans": "GO", "Phoenix": "CANCEL" }
+  },
+  {
+    "workflow": "invoice",
+    "job": "Convert this invoice to US dollars at the latest exchange rate, rounded to whole dollars.",
+    "input": { "amount": 8400, "currency": "GBP" },
+    "shape": "a number",
+    "expect": 10690,
+    "within": 0.005
+  }
+]

@@ -50,6 +50,23 @@ Not every lie is dangerous: the two company checks that failed turned away a goo
 
 `pnpm study` replays all 12 offline and checks them against [study/results.json](study/results.json). The live answers above are in [study/live.json](study/live.json).
 
+## Does a saved workflow save work?
+
+We gave Claude Code (Sonnet) four jobs, ten times from scratch and ten with our saved workflow, on new inputs. Both got the same job and live data. One also got `run`, and a line naming the proven workflow and saying it takes that input. We looked up the right answers at the sources first.
+
+| Job | Right answers | Turns | Time |
+|---|---|---|---|
+| Check six companies | 10 of 10 → 10 of 10 | 5 → **2** | 25 s → **7 s** |
+| Call off an outdoor event | 10 of 10 → 10 of 10 | 6 → **2** | 21 s → **9 s** |
+| Convert an invoice | 10 of 10 → 10 of 10 | 4 → **2** | 7 s → **6 s** |
+| Check six Python packages | 10 of 10 → 8 of 10 | 7 → 7 | 39 s → 48 s |
+
+From scratch → with the saved workflow. Turns and times are medians. An invoice answer within 0.5% of ours counts as right.
+
+**The package check did worse.** All ten times, Claude used `run` and then checked further. In two extra runs we watched, it said this was because the workflow was not proven on those packages. Twice it then dropped our expected "ok" for `click` (once for BLOCK, once for "unknown"). NVD has a [disputed report](https://nvd.nist.gov/vuln/detail/CVE-2026-7246) covering that version; OSV and deps.dev list none.
+
+After 40 runs we reworded `run`'s note on new inputs to stop this. It still checked every time, and right package answers went from 5 of 5 to 3 of 5. Both rounds are counted ([first](study/reuse-1.json), [second](study/reuse-2.json)); writing and proving the workflows is not. `pnpm reuse 10` runs one round, on your Claude plan and Produck credits. Two [jobs](study/reuse-tasks.json) depend on the day: first move the event date and update those expected answers.
+
 ## Set it up
 
 You need Node 25 or newer, pnpm, and a [Produck key](https://agentic.tryproduck.com/quickstart).

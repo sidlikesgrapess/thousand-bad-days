@@ -238,10 +238,10 @@ export async function runProven(produck: Produck, name: string, input: unknown, 
   const bad = calls.filter(isBad);
   const same = isDeepStrictEqual(used, saved.input);
   const context = [
-    `Input: ${short(used)}, ${same ? "the one it was proven on." : "not the one it was proven on, so nobody tested this case."}`,
+    `Input: ${short(used)}, ${same ? "the one it was proven on." : "not the one it was proven on. The proof covers how the code takes bad replies: right or \"unknown\", never wrong. It does not cover this input."}`,
     `Services it called: ${services.map(([id, made]) => `${id} (${made!.length} ${made!.length === 1 ? "call" : "calls"})`).join(", ") || "none"}.`,
     bad.length
-      ? `Calls that really went wrong on the way (${bad.length}). Nobody put these in:${callLines(bad, 40)}`
+      ? `Calls that really went wrong on the way (${bad.length}). Nobody put these in${error === undefined ? ", and the answer above is what the code gave after them" : ""}:${callLines(bad, 40)}`
       : "Every reply on the way was good.",
   ].join("\n");
   if (error !== undefined) throw new ProduckError(bad.length ? "unavailable" : "code", `${name} gave no answer: ${error}\n${context}`);

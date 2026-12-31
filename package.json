@@ -14,6 +14,7 @@
     "prove": "node bin/prove.ts",
     "live": "node --env-file-if-exists=.env bin/live.ts",
     "study": "node bin/study.ts",
+    "reuse": "node bin/reuse.ts",
     "test": "node --test test/*.test.ts components/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
