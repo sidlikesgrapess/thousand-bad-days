@@ -140,7 +140,7 @@ const TALL: typeof WIDE = {
   string: "M612 464C615 480 608 498 612 520",
   tag: "M478 522C560 512 670 514 746 522C751 570 749 630 744 674C660 683 560 681 481 674C476 630 475 570 478 522Z",
   number: { x: 612, y: 598, fontSize: 70 },
-  words: { x: 612, y: 646, fontSize: 32 },
+  words: { x: 612, y: 646, fontSize: 28 },
 };
 
 function Duck({ shape, className, holes }: { shape: typeof WIDE; className: string; holes: string }) {
@@ -177,7 +177,7 @@ function Duck({ shape, className, holes }: { shape: typeof WIDE; className: stri
           {holes}
         </text>
         <text {...shape.words} textAnchor="middle" fill={C.ground}>
-          known holes
+          known advisories
         </text>
       </g>
     </svg>

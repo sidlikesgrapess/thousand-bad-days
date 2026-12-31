@@ -1,6 +1,6 @@
 # Thousand Bad Days
 
-[![A duck says ok while its bill grows across the page, with a tag that reads 487 known holes](public/page.jpg)](https://sidlikesgrapess.github.io/thousand-bad-days/)
+[![A duck says ok while its bill grows across the page, with a tag that reads 487 known advisories](public/page.jpg)](https://sidlikesgrapess.github.io/thousand-bad-days/)
 
 **Your agent's workflow worked today. Find out what it says on a bad day, before you let it run on its own.**
 
