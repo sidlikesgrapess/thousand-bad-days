@@ -11,7 +11,7 @@ Thousand Bad Days is an MCP server that sits between your agent and [Produck](ht
 - **`prove`** records a workflow once through Produck, then replays it offline through every bad day it can build from that recording. It saves the workflow only if it never gives a wrong answer.
 - **`run`** uses a saved workflow for real.
 
-[Try it in your browser](https://sidlikesgrapess.github.io/thousand-bad-days/), without a key. [Watch the demo](https://github.com/sidlikesgrapess/thousand-bad-days/blob/main/public/demo.mp4) (91 seconds, music and effects). Built for Quackathon, December 2026.
+[Try it in your browser](https://sidlikesgrapess.github.io/thousand-bad-days/), without a key. [Watch the demo](https://sidlikesgrapess.github.io/thousand-bad-days/demo.mp4) (91 seconds, music and effects). Built for Quackathon, December 2026.
 
 ## An agent using it, start to finish
 
