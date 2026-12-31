@@ -2,4 +2,4 @@
 :HL["/thousand-bad-days/_next/static/media/bricolage-s.p.1n39pr48h_zbv.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/thousand-bad-days/_next/static/media/next-s.p.2dv7oiayrgfo5.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"UI3R6Z_dJe3BLOv3Jmjq8","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"cSgJb6WDrSx8bNOyxdEFm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
